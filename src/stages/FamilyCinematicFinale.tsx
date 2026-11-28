@@ -158,7 +158,7 @@ function FinaleRun({ reduced, onReplay }: { reduced: boolean; onReplay: () => vo
                   transition={{ duration: reduced ? 0.6 : 1.8, ease: 'easeOut' }}
                 >
                   {illustration ? (
-                    <img src={illustration} alt="Our little family — an imagined moment" className="h-full w-full object-contain [mask-image:radial-gradient(closest-side,#000_88%,transparent_100%)]" />
+                    <img src={illustration} alt="Our little family — an imagined moment" className="h-full w-full object-contain [mask-image:radial-gradient(circle_closest-side,#000_86%,transparent_100%)]" />
                   ) : (
                     <FamilySilhouette />
                   )}

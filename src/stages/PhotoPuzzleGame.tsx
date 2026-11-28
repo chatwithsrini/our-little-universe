@@ -58,20 +58,20 @@ export function PhotoPuzzleGame({ onComplete }: Props) {
             <SequencedText lines={puzzles.introLines} startDelay={900} interval={2000} lineClassName="font-serif text-xl italic text-ivory/85 sm:text-2xl max-w-md" />
             <motion.div className="flex flex-col items-center gap-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 4 }}>
               {puzzles.allowSizeChoice && (
-              <div className="glass flex rounded-full p-1" role="radiogroup" aria-label="Puzzle difficulty">
-                {LEVELS.map((l) => (
-                  <button
-                    key={l.size}
-                    type="button"
-                    role="radio"
-                    aria-checked={size === l.size}
-                    onClick={() => setSize(l.size)}
-                    className={`min-h-10 rounded-full px-4 text-sm transition ${size === l.size ? 'bg-love/80 text-ivory shadow-[0_0_14px_rgba(255,77,136,0.6)]' : 'text-ivory/70'}`}
-                  >
-                    {l.label} <span className="text-xs opacity-70">{l.size}×{l.size}</span>
-                  </button>
-                ))}
-              </div>
+                <div className="glass flex rounded-full p-1" role="radiogroup" aria-label="Puzzle difficulty">
+                  {LEVELS.map((l) => (
+                    <button
+                      key={l.size}
+                      type="button"
+                      role="radio"
+                      aria-checked={size === l.size}
+                      onClick={() => setSize(l.size)}
+                      className={`min-h-10 rounded-full px-4 text-sm transition ${size === l.size ? 'bg-love/80 text-ivory shadow-[0_0_14px_rgba(255,77,136,0.6)]' : 'text-ivory/70'}`}
+                    >
+                      {l.label} <span className="text-xs opacity-70">{l.size}×{l.size}</span>
+                    </button>
+                  ))}
+                </div>
               )}
               <GlowButton onClick={() => setPhase('puzzle')} delay={4.3}>
                 Put our memories together
@@ -94,37 +94,37 @@ export function PhotoPuzzleGame({ onComplete }: Props) {
         {(phase === 'transform' || phase === 'ticket') && (
           <motion.div key="transform" className="scene scene-scroll" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <div className="my-auto flex flex-col items-center gap-6">
-            <SequencedText
-              lines={puzzles.finaleLines}
-              startDelay={400}
-              interval={2300}
-              hold={400}
-              lineClassName="font-serif text-xl italic text-ivory/90 sm:text-2xl max-w-md"
-              onDone={() => setPhase('ticket')}
-            />
-            <div className="relative flex min-h-[260px] items-center justify-center" style={{ perspective: 1000 }}>
-              {phase === 'transform' && lastImage && <PhotoToTicket item={lastImage} />}
-              {phase === 'ticket' && (
-                <motion.div
-                  initial={{ rotateY: -90, opacity: 0, scale: 0.8 }}
-                  animate={{ rotateY: 0, opacity: 1, scale: 1 }}
-                  transition={{ duration: 1.1, ease: 'easeOut' }}
-                  onAnimationComplete={() => setTicketReady(true)}
-                >
-                  <CinemaTicket />
-                </motion.div>
-              )}
-            </div>
-            {ticketReady && (
-              <div ref={readyRef} className="flex flex-col items-center gap-5 pb-12">
-                <motion.p className="font-serif text-xl text-ivory/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  {ticket.readyLine}
-                </motion.p>
-                <GlowButton onClick={onComplete} delay={0.8}>
-                  🎬 {ticket.button}
-                </GlowButton>
+              <SequencedText
+                lines={puzzles.finaleLines}
+                startDelay={400}
+                interval={2300}
+                hold={400}
+                lineClassName="font-serif text-xl italic text-ivory/90 sm:text-2xl max-w-md"
+                onDone={() => setPhase('ticket')}
+              />
+              <div className="relative flex min-h-[260px] items-center justify-center" style={{ perspective: 1000 }}>
+                {phase === 'transform' && lastImage && <PhotoToTicket item={lastImage} />}
+                {phase === 'ticket' && (
+                  <motion.div
+                    initial={{ rotateY: -90, opacity: 0, scale: 0.8 }}
+                    animate={{ rotateY: 0, opacity: 1, scale: 1 }}
+                    transition={{ duration: 1.1, ease: 'easeOut' }}
+                    onAnimationComplete={() => setTicketReady(true)}
+                  >
+                    <CinemaTicket />
+                  </motion.div>
+                )}
               </div>
-            )}
+              {ticketReady && (
+                <div ref={readyRef} className="flex flex-col items-center gap-5 pb-12">
+                  <motion.p className="font-serif text-xl text-ivory/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                    {ticket.readyLine}
+                  </motion.p>
+                  <GlowButton onClick={onComplete} delay={0.8}>
+                    🎬 {ticket.button}
+                  </GlowButton>
+                </div>
+              )}
             </div>
           </motion.div>
         )}

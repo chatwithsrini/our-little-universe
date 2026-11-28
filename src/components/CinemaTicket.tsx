@@ -50,7 +50,7 @@ export function CinemaTicket({ compact = false }: { compact?: boolean }) {
           {/* Poster */}
           <div className="relative overflow-hidden" style={{ height: compact ? 'min(120px, 15svh)' : 'min(165px, 21svh)' }}>
             {poster ? (
-              <img src={poster} alt="" className="h-full w-full object-cover" draggable={false} />
+              <img src={poster} alt="" className="h-full w-full object-cover object-[50%_40%]" draggable={false} />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_30%,#5a1a3a,#190B30_70%)]">
                 <Clapperboard className="text-gold/60" size={44} />

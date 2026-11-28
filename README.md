@@ -1,17 +1,16 @@
 # You & Me — Our Little Universe
 
-A cinematic, interactive birthday surprise that runs in any phone browser. It plays as ten chapters in a fixed order:
+A cinematic, interactive birthday surprise that runs in any phone browser. It plays as nine chapters in a fixed order:
 
 1. Cupid's archery game
 2. Secret PIN lock screen
 3. Cosmic "two stars" sequence
 4. Birthday celebration with an interactive cake
-5. "Pieces of Us" photo puzzles and the golden cinema ticket
+5. "Pieces of Us" photo puzzle and the golden cinema ticket
 6. Private cinema with your movie
-7. Scratch card
-8. Love letter
-9. The Forever Challenge
-10. The hidden family finale
+7. Love letter
+8. The Forever Challenge
+9. The hidden family finale
 
 Built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, Canvas, canvas-confetti and Lucide icons. There is no database, no login, no paid API and no analytics. It is a static site that deploys to Vercel or Netlify for free.
 
@@ -79,15 +78,9 @@ After 4 wrong attempts a small "It's really me, let me in" link appears, so she 
 
 ## 5. Replace the photos
 
-Put your photos in `public/images/puzzles/` with these exact names:
+The puzzle photo is `public/images/puzzles/memory-01.jpg`. It is used for the "Where It All Began" puzzle, as the poster on the cinema ticket (`ticket.poster`), and as slide 2 of the backup slideshow.
 
-| File | Used for |
-| --- | --- |
-| `memory-01.jpg` | Puzzle 1 "Where It All Began", movie slide 2 |
-| `memory-02.jpg` | Puzzle 2 "My Favorite Memories", movie slide 3 |
-| `memory-03.jpg` | Puzzle 3 "My Favorite Person", movie slide 6 |
-
-You can use other names or formats (`.png`, `.webp`) by changing the `image` paths in `puzzles.items` and `cinema.fallbackSlides`. Until a photo exists, a built-in illustration is shown, so nothing ever looks broken.
+To play more rounds, add photos such as `memory-02.jpg` and `memory-03.jpg` and add matching entries to `puzzles.items` (up to 3). You can use other names or formats (`.png`, `.webp`) by changing the `image` paths. Until a photo exists, a built-in illustration is shown, so nothing ever looks broken.
 
 Recommendations:
 - Use **square photos** of about 1200 × 1200 px for the puzzles; other shapes are centre-cropped.
@@ -96,8 +89,9 @@ Recommendations:
 
 ## 6. Change puzzle difficulty
 
-- `puzzles.defaultSize` sets the pre-selected grid: `2` (easy), `3` (romantic, the default) or `4` (challenge). She can still pick another size on the intro screen.
-- Each puzzle can be switched off with `enabled: false`. Titles and captions are editable. Up to 3 puzzles are played.
+- `puzzles.defaultSize` sets the grid: `2` (easy), `3` (romantic, the current setting) or `4` (challenge).
+- `puzzles.allowSizeChoice` is `false`, so the puzzle is always `defaultSize`. Set it to `true` to show the Easy / Romantic / Challenge picker on the intro screen.
+- Each puzzle can be switched off with `enabled: false`. Titles and captions are editable. Up to 3 puzzles are played; with only one, the "Memory 1 of 1" label is hidden.
 - Pieces can be dragged and dropped, or tapped (tap one piece, then tap where it should go). Peek, Hint, Restart and Skip buttons are always available.
 
 ## 7. Upload the AI-generated movie
@@ -106,32 +100,39 @@ Recommendations:
 2. Save it as `public/videos/our-love-story.mp4`, or change `cinema.video.mp4` to match your file name.
 3. Optional extras in the same `cinema.video` block:
    - `webm`: e.g. `'/videos/our-love-story.webm'`. The browser picks the best format.
-   - `poster`: a still image shown before playback, e.g. `'/images/movie-poster.jpg'`.
+   - `poster`: a still image shown before playback. `'/images/movie-poster.jpg'` is the opening frame of your movie. To make a new one: `ffmpeg -ss 0.3 -i public/videos/our-love-story.mp4 -frames:v 1 -q:v 3 public/images/movie-poster.jpg`.
    - `subtitles`: a WebVTT file, e.g. `'/videos/our-love-story.vtt'`.
 
-The player has play/pause, fullscreen, subtitles and skip controls, and detects when the movie ends. Site music pauses while the movie plays and fades back afterwards.
+The cinema screen is a portrait (9:16) golden frame sized for a vertical phone video. A landscape movie still plays inside it, letterboxed. The player has play/pause, fullscreen, subtitles and skip controls, and detects when the movie ends. Site music pauses while the movie plays and fades back afterwards.
 
-**No movie yet?** A built-in slideshow plays instead. It uses your three puzzle photos (or illustrations), the story captions in `cinema.fallbackSlides`, and a "TO BE CONTINUED..." card. To always use the slideshow, set `cinema.video.enabled: false`.
+**No movie yet?** A built-in slideshow plays instead. It uses your puzzle photo and built-in illustrations, the story captions in `cinema.fallbackSlides`, and a "TO BE CONTINUED..." card. To always use the slideshow, set `cinema.video.enabled: false`.
 
 **Size:** keep the file under ~50 MB if you can (1080p at about 4–6 Mbps is plenty). Vercel and Netlify serve static files from their CDN, and very large files load slowly on mobile data.
 
-## 8. Change the scratch-card surprise
+## 8. Change the cinema ticket
 
-`scratch.surprise` supports three kinds:
+The golden ticket appears after the puzzle and again at the cinema entrance. Everything on it is in the `ticket` block:
 
 ```ts
-// 1. A message list (default)
-surprise: { kind: 'message', heading: 'YOU HAVE WON', lines: ['Unlimited hugs.', '...'] }
-
-// 2. A photo
-surprise: { kind: 'photo', heading: 'A memory just for you', image: '/images/scratch-surprise.jpg', caption: 'Our first trip' }
-
-// 3. A coupon
-surprise: { kind: 'coupon', heading: 'YOU HAVE WON', title: 'A candlelight dinner date',
-            details: ['Saturday, 8 PM', 'Dress: gorgeous (as always)'], validUntil: 'Forever' }
+ticket: {
+  admit: 'ADMIT ONE',
+  badge: 'Private Premiere',
+  movieTitle: 'Our Story',
+  tagline: 'A love story written in the stars',
+  poster: '/images/puzzles/memory-01.jpg', // null = a film-clapper graphic
+  date: null,                              // null = her birthday, e.g. "Sun · 29 Nov 2026"
+  showtime: 'Tonight · Just for you',
+  screen: 'Our Little Universe',
+  row: 'Forever',
+  seat: 'Right Beside Me',
+  genre: 'Romance, Comedy & Forever',
+  duration: 'A Lifetime',
+  ticketNumber: '0001',
+  ...
+}
 ```
 
-`scratch.threshold` (default `0.65`) is how much must be scratched before it reveals itself. A "Reveal without scratching" link is there for accessibility.
+"Starring" is filled in from `lovedOneFullName` and `yourName`. The smaller entrance ticket leaves out genre and duration so everything fits on a phone screen.
 
 ## 9. Edit the love letter
 
@@ -149,7 +150,7 @@ Put MP3 files (M4A/AAC also work) in `public/audio/music/` with these names, or 
 | --- | --- | --- |
 | `opening` | `opening-music.mp3` | Cupid and PIN |
 | `cosmic` | `cosmic-music.mp3` | Two-stars sequence |
-| `birthday` | `birthday-music.mp3` | Birthday, puzzles, scratch card |
+| `birthday` | `birthday-music.mp3` | Birthday celebration |
 | `cinema` | `cinema-music.mp3` | Cinema entrance (pauses during the movie) |
 | `letter` | `love-letter-music.mp3` | Love letter |
 | `suspense` | `suspense-music.mp3` | Forever Challenge |
@@ -183,8 +184,8 @@ Music is automatically lowered while a voice-over speaks. Leave a value as `null
 
 By default the finale draws a gender-neutral family silhouette under the moon: two adults holding a tiny baby, with soft stars and baby footprints. To use your own artwork, such as a commissioned illustration or a real photo:
 
-1. Save it as `public/images/family/our-little-family.png` (a transparent PNG or a square image looks best).
-2. Set `finale.illustration: '/images/family/our-little-family.png'`.
+1. Save it in `public/images/family/`. A transparent PNG or a square image looks best; the edges are softly faded into the night sky.
+2. Set `finale.illustration` to its path. It is currently `'/images/family/our-little-family.jpg'`; set it to `null` for the built-in silhouette.
 
 Cupid can be replaced the same way with `cupid.image`. The app never generates photos of you, her or the baby.
 
@@ -264,7 +265,7 @@ Extra common sense: use an unguessable project name (e.g. `ourlittleuniverse-7f3
 ```
 src/
   config/personalization.ts   ← the only file you need to edit
-  stages/                     the ten chapters (CupidArcheryGame, SecretPinScreen, CosmicDestinySequence, …)
+  stages/                     the nine chapters (CupidArcheryGame, SecretPinScreen, CosmicDestinySequence, …)
   components/                 shared UI, characters, cake, ticket, movie player, particles, fireworks
   audio/                      autoplay-safe audio engine, crossfades, generated music and effects
   state/StageManager.tsx      chapter order, resume, restart, transitions
@@ -275,6 +276,21 @@ public/
 middleware.ts                 optional Vercel password protection
 netlify/edge-functions/       optional Netlify password protection
 ```
+
+## Fonts
+
+Each text role has its own font. Until its file is added to `public/fonts/`, the bundled font in brackets is used instead:
+
+| Role | Font | File in `public/fonts/` |
+| --- | --- | --- |
+| Headings, titles, "ADMIT ONE" | Baligle (Cinzel Decorative) | `Baligle-Regular.otf` (included) |
+| Romantic script lines | Rosemary v1 (Great Vibes) | `Rosemary-Regular.ttf` |
+| Buttons, labels, body UI | Cavolini Bold (Poppins) | `Cavolini-Bold.ttf` |
+| Story text, the love letter | Fantastic Imagination (Cormorant Garamond) | `Fantastic-Imagination.ttf` |
+
+If a font is installed on the viewing device, it is used directly. Font file names and fallbacks are set in the `@font-face` blocks and `@theme` at the top of `src/index.css`.
+
+**Licences:** Baligle is free for personal use (see `public/fonts/Baligle-License.txt`). Cavolini is a Microsoft/Monotype font: copying it from Windows or Office onto a website isn't allowed, but a webfont licence can be bought on MyFonts. Rosemary v1 (YoonDesign/Samsung) is not licensed for redistribution. Only add font files you're allowed to publish; everything in `public/` can be downloaded by anyone with the link.
 
 ## Accessibility and comfort
 
