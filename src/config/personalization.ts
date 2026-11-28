@@ -235,8 +235,8 @@ And soon, the mom of our little cutie. 👶🏻🫶🏻
 14 years together, yet my heart still falls for you every day. 🦋
 
 Love you, today, tomorrow, and forever, my love! 😘❤️♾️`,
-    signatureLead: 'With all my love your husband,',
-    signature: person.yourName,
+    signatureLead: 'With all my love ,',
+    signature: 'Your husband... ❤️',
     postscript: [
       'P.S. Before you leave, I have one VERY important question for you.',
       'Actually... a VERY important question.',
