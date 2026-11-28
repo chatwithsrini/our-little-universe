@@ -268,7 +268,7 @@ Thank you for becoming the most beautiful part of my story.`,
     yesEscapeMessages: [
       'Ohhh! Someone is eager. 😏',
       'Wait, wait... Are you really sure?',
-      'Even when I steal your food?',
+      'Even when I hate you?',
       "Even when I'm unbelievably annoying?",
       'Okay, okay! Cupid approves!',
     ],

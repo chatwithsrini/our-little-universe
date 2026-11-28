@@ -220,10 +220,24 @@ export function ForeverChallenge({ onComplete }: Props) {
           transition={{ duration: phase === 'no' ? 0.2 : 1.4, ease: 'easeOut' }}
         >
           <div ref={questionRef} className="flex flex-col items-center gap-3">
-            <Cupid mood={cupid.mood} holding={cupid.holding} size={118} />
+            <motion.div
+              key={`${cupid.mood}-${cupid.holding}-${challenge.attempts}`}
+              animate={
+                reduced
+                  ? undefined
+                  : cupid.holding === 'plate'
+                    ? { rotate: [0, -10, 9, -6, 0], y: [0, -10, 0] }
+                    : cupid.mood === 'mischief'
+                      ? { rotate: [0, -6, 4, 0], scale: [1, 1.06, 1] }
+                      : { rotate: 0, scale: 1 }
+              }
+              transition={{ duration: cupid.holding === 'plate' ? 0.9 : 0.6 }}
+            >
+              <Cupid mood={cupid.mood} holding={cupid.holding} size={118} />
+            </motion.div>
             <h2 className="max-w-xl font-serif text-[1.65rem] font-semibold leading-snug text-ivory sm:text-4xl">“{forever.question}”</h2>
             <p className="max-w-md text-sm italic text-ivory/60">{forever.subtitle}</p>
-            <div className="flex h-12 items-center" aria-live="polite">
+            <div className="flex min-h-12 items-center px-4 text-center" aria-live="polite">
               <AnimatePresence mode="wait">
                 {message && (
                   <motion.p
@@ -255,35 +269,33 @@ export function ForeverChallenge({ onComplete }: Props) {
         </motion.div>
       )}
 
-      {(phase === 'question' || phase === 'no') && challenge.phase !== 'final' && yesPos && (
+      {(phase === 'question' || phase === 'no') && yesPos && (
         <motion.button
           ref={yesRef}
           type="button"
           onClick={onYes}
-          className="btn-glow absolute left-0 top-0 z-20 h-14 w-36 !p-0 text-lg"
+          disabled={challenge.phase === 'final'}
+          className="btn-glow absolute left-0 top-0 z-20 h-14 w-36 !p-0 text-lg disabled:cursor-default"
           initial={false}
           animate={{ x: yesPos.x, y: yesPos.y, opacity: phase === 'no' ? 0.4 : 1 }}
-          transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 16 }}
+          transition={
+            reduced
+              ? { duration: 0 }
+              : challenge.attempts === escapeCount
+                ? { type: 'spring', stiffness: 70, damping: 8, mass: 0.85 }
+                : { type: 'spring', stiffness: 170, damping: 16 }
+          }
           aria-label={`${forever.yesLabel.replace(/[^\w\s]/g, '').trim()}${challenge.attempts ? ` (it ran away ${challenge.attempts} time${challenge.attempts > 1 ? 's' : ''}, try again)` : ''}`}
         >
           <motion.span
             key={bounce}
             className="flex h-full w-full items-center justify-center"
-            animate={bounce && !reduced ? { scale: [1, 1.3, 0.85, 1.12, 1], rotate: [0, -8, 6, -3, 0] } : {}}
-            transition={{ duration: 0.8 }}
+            animate={bounce && !reduced ? { scale: [1, 1.35, 0.82, 1.16, 0.96, 1], rotate: [0, -12, 10, -6, 3, 0], y: [0, -16, 0, -8, 0] } : {}}
+            transition={{ duration: 0.9, ease: 'easeOut' }}
           >
             {forever.yesLabel}
           </motion.span>
         </motion.button>
-      )}
-      {(phase === 'question' || phase === 'no') && challenge.phase === 'final' && yesPos && (
-        <motion.div
-          className="pointer-events-none absolute left-0 top-0 z-20 flex h-14 w-36 items-center justify-center"
-          animate={{ x: yesPos.x, y: yesPos.y }}
-          transition={{ type: 'spring', stiffness: 120, damping: 14 }}
-        >
-          <span className="btn-glow h-14 w-36 !p-0 text-lg">{forever.yesLabel}</span>
-        </motion.div>
       )}
 
       {trail && !reduced && <SparkleTrail key={trail.id} from={trail.from} to={trail.to} />}
@@ -328,16 +340,30 @@ export function ForeverChallenge({ onComplete }: Props) {
 function SparkleTrail({ from, to }: { from: { x: number; y: number }; to: { x: number; y: number } }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
-      {Array.from({ length: 14 }, (_, i) => {
-        const k = i / 13;
-        return (
+      {Array.from({ length: 18 }, (_, i) => {
+        const k = i / 17;
+        const left = from.x + 72 + (to.x - from.x) * k;
+        const top = from.y + 28 + (to.y - from.y) * k;
+        return i % 3 === 0 ? (
+          <motion.svg
+            key={i}
+            viewBox="0 0 100 100"
+            className="absolute h-4 w-4"
+            style={{ left, top }}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: [0, 1, 0], scale: [0, 1.3, 0], rotate: [0, 20] }}
+            transition={{ delay: k * 0.4, duration: 1.2 }}
+          >
+            <path d={HEART_SVG_PATH} fill={i % 2 ? '#FFD700' : '#FF4D88'} />
+          </motion.svg>
+        ) : (
           <motion.span
             key={i}
             className="absolute h-2 w-2 rounded-full bg-gold"
-            style={{ left: from.x + 72 + (to.x - from.x) * k, top: from.y + 28 + (to.y - from.y) * k, boxShadow: '0 0 10px #FFD700' }}
+            style={{ left, top, boxShadow: '0 0 12px #FFD700, 0 0 18px #FF4D88' }}
             initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: [0, 1, 0], scale: [0, 1.4, 0] }}
-            transition={{ delay: k * 0.35, duration: 1.1 }}
+            animate={{ opacity: [0, 1, 0], scale: [0, 1.6, 0] }}
+            transition={{ delay: k * 0.4, duration: 1.15 }}
           />
         );
       })}
