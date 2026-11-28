@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0620"/>
+      <stop offset="0.55" stop-color="#2b0f3d"/>
+      <stop offset="1" stop-color="#5a1638"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="0.45" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#fffbea"/>
+      <stop offset="1" stop-color="#ffd98a"/>
+    </radialGradient>
+    <radialGradient id="moonglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe7a8" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#sky)"/>
+  <g fill="#fff">
+    <circle cx="60" cy="90" r="1.6"/><circle cx="140" cy="200" r="1.2"/><circle cx="220" cy="60" r="2"/>
+    <circle cx="300" cy="150" r="1.3"/><circle cx="380" cy="80" r="1.8"/><circle cx="460" cy="190" r="1.1"/>
+    <circle cx="90" cy="300" r="1.4"/><circle cx="250" cy="260" r="1"/><circle cx="420" cy="280" r="1.5"/>
+    <circle cx="520" cy="60" r="1.2"/><circle cx="700" cy="330" r="1.6"/><circle cx="760" cy="40" r="1.4"/>
+    <circle cx="30" cy="420" r="1.1"/><circle cx="330" cy="360" r="1.2"/><circle cx="170" cy="120" r="1.7"/>
+  </g>
+  <circle cx="610" cy="180" r="170" fill="url(#moonglow)"/>
+  <circle cx="610" cy="180" r="92" fill="url(#moon)"/>
+  <circle cx="585" cy="160" r="14" fill="#f2dfa8" opacity="0.6"/>
+  <circle cx="640" cy="215" r="20" fill="#f2dfa8" opacity="0.45"/>
+  <text x="60" y="110" font-family="Georgia, serif" font-size="46" font-style="italic" fill="#FFD700">Where it all began</text>
+  <path d="M60 130 H420" stroke="#FFD700" stroke-opacity="0.5" stroke-width="2"/>
+  <g fill="#150a26">
+    <rect x="0" y="470" width="90" height="330"/><rect x="95" y="420" width="70" height="380"/>
+    <rect x="170" y="500" width="110" height="300"/><rect x="520" y="440" width="80" height="360"/>
+    <rect x="605" y="490" width="95" height="310"/><rect x="705" y="410" width="95" height="390"/>
+  </g>
+  <g fill="#ffd27a">
+    <rect x="20" y="500" width="14" height="18" opacity="0.8"/><rect x="50" y="540" width="14" height="18" opacity="0.4"/>
+    <rect x="115" y="450" width="12" height="16" opacity="0.7"/><rect x="135" y="510" width="12" height="16" opacity="0.9"/>
+    <rect x="195" y="530" width="16" height="18" opacity="0.5"/><rect x="240" y="570" width="16" height="18" opacity="0.85"/>
+    <rect x="540" y="470" width="14" height="18" opacity="0.85"/><rect x="565" y="530" width="14" height="18" opacity="0.4"/>
+    <rect x="630" y="520" width="16" height="18" opacity="0.7"/><rect x="730" y="440" width="14" height="18" opacity="0.6"/>
+    <rect x="760" y="500" width="14" height="18" opacity="0.9"/>
+  </g>
+  <circle cx="400" cy="420" r="190" fill="url(#lamp)"/>
+  <rect x="393" y="400" width="14" height="330" fill="#0a0512"/>
+  <path d="M360 400 H440 L428 365 H372 Z" fill="#1e1230"/>
+  <circle cx="400" cy="408" r="10" fill="#fff1c4"/>
+  <rect x="0" y="720" width="800" height="80" fill="#0a0512"/>
+  <g fill="#0a0512">
+    <circle cx="352" cy="600" r="20"/><path d="M325 720 L328 650 Q332 625 352 625 Q372 625 376 650 L380 720 Z"/>
+    <circle cx="448" cy="604" r="19"/><path d="M432 598 Q448 572 466 598 L470 640 L430 640 Z"/>
+    <path d="M422 720 Q426 660 430 648 Q436 628 448 628 Q462 628 466 648 L478 720 Z"/>
+  </g>
+  <g fill="#ff8fb4" opacity="0.9">
+    <ellipse cx="120" cy="360" rx="9" ry="5" transform="rotate(30 120 360)"/>
+    <ellipse cx="280" cy="420" rx="8" ry="5" transform="rotate(-20 280 420)"/>
+    <ellipse cx="520" cy="340" rx="9" ry="5" transform="rotate(60 520 340)"/>
+    <ellipse cx="660" cy="420" rx="8" ry="5" transform="rotate(10 660 420)"/>
+    <ellipse cx="460" cy="520" rx="7" ry="4" transform="rotate(45 460 520)"/>
+  </g>
+  <path d="M400 560 C 385 545, 372 538, 372 526 C 372 517, 379 511, 387 511 C 393 511, 398 515, 400 520 C 402 515, 407 511, 413 511 C 421 511, 428 517, 428 526 C 428 538, 415 545, 400 560 Z" fill="#FF4D88"/>
+</svg>

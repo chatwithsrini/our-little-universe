@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050308"/>
+      <stop offset="0.6" stop-color="#190B30"/>
+      <stop offset="1" stop-color="#210812"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8860b"/>
+      <stop offset="0.5" stop-color="#fff2a8"/>
+      <stop offset="1" stop-color="#b8860b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF4D88" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FF4D88" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="640" cy="330" r="320" fill="url(#glow)"/>
+  <g fill="#fff" opacity="0.8">
+    <circle cx="120" cy="80" r="1.6"/><circle cx="300" cy="160" r="1.2"/><circle cx="480" cy="60" r="2"/>
+    <circle cx="820" cy="120" r="1.4"/><circle cx="1000" cy="70" r="1.8"/><circle cx="1180" cy="180" r="1.2"/>
+    <circle cx="200" cy="300" r="1.1"/><circle cx="1100" cy="320" r="1.5"/>
+  </g>
+  <text x="640" y="300" text-anchor="middle" font-family="Georgia, serif" font-size="120" font-weight="700" fill="url(#gold)" letter-spacing="14">YOU &amp; ME</text>
+  <text x="640" y="370" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-style="italic" fill="#ff8fb4">A story written in the stars</text>
+  <g fill="#07030c">
+    <circle cx="600" cy="560" r="26"/><path d="M560 720 Q562 610 600 600 Q638 610 640 720 Z"/>
+    <path d="M650 548 Q652 520 676 522 Q700 524 698 556 Q702 578 692 586 L662 586 Q648 572 650 548 Z"/>
+    <path d="M636 720 Q638 616 676 606 Q714 616 716 720 Z"/>
+  </g>
+</svg>
