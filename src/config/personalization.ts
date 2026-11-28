@@ -206,41 +206,35 @@ export const personalization: PersonalizationConfig = {
     introLines: ['Some things are difficult to say out loud.', 'So I wrote them down for you.'],
     envelopeTo: 'To: My Favorite Person',
     envelopeFrom: 'From: Someone Who Loves You More Than You Know',
-    body: `My Love,
+    body: `Happy Birthday, My Forever Love! 🎂❤️
 
-Out of all the unexpected things that have happened in my life, you are my favorite.
+14 years of love, and finally, you're my wife. 💍
 
-Somewhere between our endless conversations, silly arguments, laughter, and beautiful memories, you became someone I never wanted to lose.
+The journey to our marriage was never easy. 🥺
 
-I love your smile.
+Two years of struggles, fights, tears and pain. 💔
 
-I love the way you get excited about little things.
+Yet, through everything, you never gave up on us. 🫂
 
-I love the way you sometimes annoy me and somehow make me miss you even more.
+Even in your hardest moments, you always thought about me. ❤️‍🩹
 
-I love the ordinary version of you just as much as the extraordinary version.
+You fought for me, for our love, and for our future. ❤️
 
-Thank you for being my happiness, my comfort, my favorite person, and my home.
+I will never forget what you went through for us. 🥹
 
-On your birthday, I hope life gives you everything your heart deserves.
+I will cherish your love until my last breath. ♾️
 
-I hope you laugh a little louder, dream a little bigger, worry a little less, and always remember how special you are.
+If I had a thousand lifetimes, I would choose you in every one. 💞
 
-We've already created so many beautiful memories together.
+You are not just a part of my world; you are my whole world. 🌍❤️
 
-But somehow, I feel that the most beautiful chapter of our lives is still waiting for us.
+From being my girlfriend to becoming my beautiful wife. 👩‍❤️‍👨
 
-A chapter that will change our little world forever.
+And soon, the mom of our little cutie. 👶🏻🫶🏻
 
-And there is nobody else I would rather experience it with.
+14 years together, yet my heart still falls for you every day. 🦋
 
-If I had the chance to start my life all over again, I would still hope to find you.
-
-Happy Birthday, my love.
-
-Thank you for being you.
-
-Thank you for becoming the most beautiful part of my story.`,
+Love you, today, tomorrow, and forever, my love! 😘❤️♾️`,
     signatureLead: 'With all my love,',
     signature: person.yourName,
     postscript: [
