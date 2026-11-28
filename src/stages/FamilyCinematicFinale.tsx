@@ -78,18 +78,14 @@ function FinaleRun({ reduced, onReplay }: { reduced: boolean; onReplay: () => vo
   const signatureRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    playMusic('letter');
-    if (reduced) {
-      playMusic('finale');
-      return;
-    }
+    playMusic('finale');
+    if (reduced) return;
     after(2000 * k, () => setBeat('three'));
     after(2300 * k, () => sfx('heartbeat'));
     after(3100 * k, () => sfx('heartbeat'));
     after(3500 * k, () => setBeat('hearts'));
     after(5000 * k, () => {
       setBeat('family');
-      playMusic('finale');
       playVoiceover('finale');
     });
     after(5600 * k, () => setFireworks(true));
@@ -105,7 +101,7 @@ function FinaleRun({ reduced, onReplay }: { reduced: boolean; onReplay: () => vo
     );
   }, [beat, after, k, reduced]);
   const lines: { text: string; className: string; at: number }[] = [
-    { text: finale.heading, className: 'text-gold-gradient font-display text-[1.9rem] font-bold leading-tight sm:text-5xl', at: 0.9 },
+    { text: finale.heading, className: 'text-gold-gradient font-birthday text-[1.9rem] leading-tight sm:text-5xl', at: 0.9 },
     { text: finale.line2026, className: 'font-serif text-xl text-ivory/90 sm:text-2xl', at: 1.7 },
     { text: finale.line2027, className: 'font-serif text-xl font-semibold text-glow-pink sm:text-2xl', at: 2.4 },
     { text: `“${finale.nextBirthdayLine}”`, className: 'font-serif text-lg italic text-ivory/90 sm:text-xl max-w-md', at: 3.1 },

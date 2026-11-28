@@ -298,7 +298,7 @@ export function Cupid({ mood = 'idle', holding = 'none', size = 140, className =
       {/* Mood props */}
       {mood === 'embarrassed' && <path d="M132 58 q-5 8 0 12 q5 -4 0 -12z" fill="#8fd3ff" />}
       {mood === 'confused' && (
-        <text x="138" y="46" fontSize="26" fontWeight="700" fill="#FFD700" fontFamily="Cavolini, Poppins, sans-serif">
+        <text x="138" y="46" fontSize="26" fontWeight="700" fill="#FFD700" fontFamily="Baligle, Georgia, serif">
           ?
         </text>
       )}

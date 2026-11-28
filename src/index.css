@@ -8,13 +8,12 @@
   --color-love: #ff4d88;
   --color-ivory: #fff4e0;
 
-  /* Headings · story lines · romantic lines · buttons and labels.
-     Each custom font falls back to the bundled font after it until its file
-     is added to public/fonts (see public/fonts/README.txt). */
+  /* Baligle everywhere. Happy Birthday headings use Yeseva One. */
   --font-display: 'Baligle', 'Cinzel Decorative', Georgia, serif;
-  --font-serif: 'Fantastic Imagination', 'Cormorant Garamond', Georgia, serif;
-  --font-script: 'Rosemary', 'Great Vibes', 'Brush Script MT', cursive;
-  --font-sans: 'Cavolini', 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Baligle', 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Baligle', 'Great Vibes', cursive;
+  --font-sans: 'Baligle', 'Poppins', system-ui, sans-serif;
+  --font-birthday: 'Yeseva One', 'Cinzel Decorative', Georgia, serif;
 }
 
 @font-face {

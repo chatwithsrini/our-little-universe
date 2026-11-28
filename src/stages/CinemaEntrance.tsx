@@ -5,7 +5,6 @@ import { CinemaCoupleSilhouette } from '../components/characters/Couple';
 import { CinemaTicket } from '../components/CinemaTicket';
 import { GlowButton } from '../components/common/GlowButton';
 import { SequencedText } from '../components/common/SequencedText';
-import { SkipButton } from '../components/common/SkipButton';
 import { RomanticMoviePlayer } from '../components/RomanticMoviePlayer';
 import { personalization } from '../config/personalization';
 import { useTimers } from '../hooks/useTimers';
@@ -14,14 +13,14 @@ interface Props {
   onComplete: () => void;
 }
 
-type Phase = 'entrance' | 'countdown' | 'intro' | 'movie' | 'dark' | 'after';
+type Phase = 'entrance' | 'countdown' | 'movie' | 'dark' | 'after';
 
-/** The private premiere: entrance → 3·2·1 → studio logo → movie → afterglow. */
+/** The private premiere: entrance lines → 3·2·1 → the video. */
 export function CinemaEntrance({ onComplete }: Props) {
   const { cinema } = personalization;
   const [phase, setPhase] = useState<Phase>('entrance');
   const [entranceDone, setEntranceDone] = useState(false);
-  const [afterDone, setAfterDone] = useState(false);
+  const beginRef = useRef<HTMLDivElement>(null);
   const { pauseForVideo, resumeAfterVideo, sfx } = useAudio();
   const { after } = useTimers();
   const videoMode = useRef(false);
@@ -29,8 +28,11 @@ export function CinemaEntrance({ onComplete }: Props) {
 
   useEffect(() => () => resumeAfterVideo(), [resumeAfterVideo]);
 
+  useEffect(() => {
+    if (entranceDone) after(500, () => beginRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  }, [entranceDone, after]);
+
   const dimmed = phase !== 'entrance';
-  const goIntro = useCallback(() => setPhase('intro'), []);
   const goMovie = useCallback(() => setPhase('movie'), []);
 
   const onMovieEnded = useCallback(() => {
@@ -111,10 +113,12 @@ export function CinemaEntrance({ onComplete }: Props) {
                 lines={cinema.entranceLines}
                 startDelay={900}
                 interval={1900}
-                lineClassName={(i) => (i === 2 ? 'font-script text-3xl text-glow-pink' : 'font-serif text-xl italic text-ivory/90')}
+                lineClassName={(i) =>
+                  i === 2 ? 'font-script text-2xl text-glow-pink max-w-xs' : 'font-serif text-lg italic text-ivory/90 max-w-xs'
+                }
                 onDone={() => setEntranceDone(true)}
               />
-              <div className="flex min-h-14 items-center">
+              <div ref={beginRef} className="flex min-h-14 items-center">
                 {entranceDone && (
                   <GlowButton
                     onClick={() => {
@@ -154,8 +158,7 @@ export function CinemaEntrance({ onComplete }: Props) {
             </span>
             <div className="relative h-full w-full overflow-hidden rounded-[13px] bg-black">
               <AnimatePresence mode="wait">
-                {phase === 'countdown' && <Countdown key="c" onDone={goIntro} />}
-                {phase === 'intro' && <StudioIntro key="i" onDone={goMovie} />}
+                {phase === 'countdown' && <Countdown key="c" onDone={goMovie} />}
                 {phase === 'movie' && (
                   <motion.div key="m" className="h-full w-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                     <RomanticMoviePlayer onEnded={onMovieEnded} onVideoMode={onVideoMode} />
@@ -179,29 +182,10 @@ export function CinemaEntrance({ onComplete }: Props) {
             animate={{ opacity: 1 }}
             transition={{ duration: 1.4 }}
           >
-            <SequencedText
-              lines={cinema.afterLines}
-              interval={2600}
-              lineClassName={(i) => (i === 1 ? 'font-script text-4xl text-glow-pink sm:text-5xl' : 'font-serif text-2xl italic text-ivory/90')}
-              onDone={() => setAfterDone(true)}
-            />
-            <div className="flex h-28 flex-col items-center gap-4">
-              {afterDone && (
-                <>
-                  <GlowButton onClick={onComplete}>{cinema.button} ✦</GlowButton>
-                  <button
-                    type="button"
-                    className="btn-ghost text-xs"
-                    onClick={() => {
-                      setAfterDone(false);
-                      setPhase('movie');
-                    }}
-                  >
-                    ↺ Watch our movie again
-                  </button>
-                </>
-              )}
-            </div>
+            <GlowButton onClick={onComplete}>{cinema.button} ✦</GlowButton>
+            <button type="button" className="btn-ghost text-xs" onClick={() => setPhase('movie')}>
+              ↺ Watch our movie again
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -256,46 +240,6 @@ function Countdown({ onDone }: { onDone: () => void }) {
           {n > 0 ? n : ''}
         </motion.span>
       </AnimatePresence>
-    </motion.div>
-  );
-}
-
-function StudioIntro({ onDone }: { onDone: () => void }) {
-  const { cinema, person } = personalization;
-  const { after } = useTimers();
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    after(2800, () => setStep(1));
-    after(6200, () => setStep(2));
-    after(10200, onDone);
-  }, [after, onDone]);
-  return (
-    <motion.div className="relative flex h-full flex-col items-center justify-center bg-black px-4 text-center" exit={{ opacity: 0 }}>
-      <AnimatePresence mode="wait">
-        {step === 0 && (
-          <motion.div key="s0" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }}>
-            <p className="text-gold-gradient font-display text-xl font-bold tracking-[0.2em] sm:text-2xl">{cinema.productionName}</p>
-            <p className="mt-3 font-serif text-lg italic text-ivory/70">{cinema.presents}</p>
-          </motion.div>
-        )}
-        {step === 1 && (
-          <motion.div key="s1" initial={{ opacity: 0, letterSpacing: '0.6em' }} animate={{ opacity: 1, letterSpacing: '0.15em' }} exit={{ opacity: 0 }} transition={{ duration: 1.6 }}>
-            <p className="text-gold-gradient font-display text-4xl font-bold sm:text-5xl">{cinema.title}</p>
-            <p className="mt-3 font-script text-2xl text-glow-pink sm:text-3xl">{cinema.tagline}</p>
-          </motion.div>
-        )}
-        {step === 2 && (
-          <motion.div key="s2" className="flex flex-col items-center gap-1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }}>
-            <p className="text-xs uppercase tracking-[0.4em] text-gold/70">Starring</p>
-            <p className="font-serif text-2xl text-ivory sm:text-3xl">{person.lovedOneFullName}</p>
-            <p className="font-script text-xl text-ivory/60">and</p>
-            <p className="font-serif text-2xl text-ivory sm:text-3xl">{person.yourName}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <div className="absolute bottom-2 right-2">
-        <SkipButton onSkip={onDone} delay={1} />
-      </div>
     </motion.div>
   );
 }

@@ -6,6 +6,7 @@ import '@fontsource/cormorant-garamond/latin-400.css';
 import '@fontsource/cormorant-garamond/latin-400-italic.css';
 import '@fontsource/cormorant-garamond/latin-600.css';
 import '@fontsource/great-vibes/latin-400.css';
+import '@fontsource/yeseva-one/latin-400.css';
 import '@fontsource/poppins/latin-200.css';
 import '@fontsource/poppins/latin-300.css';
 import '@fontsource/poppins/latin-400.css';

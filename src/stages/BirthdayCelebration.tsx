@@ -49,7 +49,7 @@ export function BirthdayCelebration({ onComplete }: Props) {
         {scene === 'greeting' && (
           <motion.div key="greeting" className="scene scene-scroll gap-6" exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
             <motion.h1
-              className="text-gold-gradient mt-4 font-display text-[2rem] font-bold leading-tight sm:text-5xl"
+              className="text-gold-gradient mt-4 font-birthday text-[2.15rem] leading-tight sm:text-5xl"
               initial={{ opacity: 0, scale: 0.8, filter: 'blur(10px)' }}
               animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               transition={{ duration: 1.6, ease: 'easeOut' }}

@@ -32,7 +32,7 @@ export function CinemaTicket({ compact = false }: { compact?: boolean }) {
       animate={{ y: [0, -6, 0], rotate: [-1, 1, -1] }}
       transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
       role="img"
-      aria-label={`${ticket.admit} movie ticket: ${ticket.movieTitle}, starring ${starring}, ${details.map(([k, v]) => `${k} ${v}`).join(', ')}, number ${ticket.ticketNumber}`}
+      aria-label={`${ticket.admit} ticket for ${starring}, ${details.map(([k, v]) => `${k} ${v}`).join(', ')}, number ${ticket.ticketNumber}`}
     >
       <div
         className="relative overflow-hidden rounded-[22px] p-[2px]"
@@ -60,10 +60,14 @@ export function CinemaTicket({ compact = false }: { compact?: boolean }) {
             <p className="absolute inset-x-0 top-2.5 text-center text-[0.6rem] font-semibold uppercase tracking-[0.35em] text-gold drop-shadow">
               ★ {ticket.badge} ★
             </p>
-            <div className="absolute inset-x-0 bottom-1.5 px-4 text-center">
-              <p className={`text-gold-gradient font-display leading-none ${compact ? 'text-3xl' : 'text-4xl'}`}>{ticket.movieTitle}</p>
-              {!compact && <p className="mt-1 font-script text-lg leading-tight text-ivory/90">{ticket.tagline}</p>}
-            </div>
+            {(ticket.movieTitle || ticket.tagline) && (
+              <div className="absolute inset-x-0 bottom-1.5 px-4 text-center">
+                {ticket.movieTitle && (
+                  <p className={`text-gold-gradient font-display leading-none ${compact ? 'text-3xl' : 'text-4xl'}`}>{ticket.movieTitle}</p>
+                )}
+                {ticket.tagline && !compact && <p className="mt-1 font-script text-lg leading-tight text-ivory/90">{ticket.tagline}</p>}
+              </div>
+            )}
           </div>
 
           {/* Details */}
