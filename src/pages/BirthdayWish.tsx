@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState, type FormEvent } from 'react';
+import { MessageCircleHeart, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { celebrationConfetti, goldSparkles } from '../lib/confetti';
 import { useReducedMotion } from '../hooks/useMotionPrefs';
 import './BirthdayWish.css';
@@ -26,10 +27,15 @@ export default function BirthdayWish() {
   const [guestWishes, setGuestWishes] = useState<GuestWish[]>([]);
   const [guestLoading, setGuestLoading] = useState(false);
   const [guestSubmitting, setGuestSubmitting] = useState(false);
+  const [wishFormOpen, setWishFormOpen] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [guestMessage, setGuestMessage] = useState('');
+  const [guestLoadError, setGuestLoadError] = useState('');
   const [guestStatus, setGuestStatus] = useState('');
   const reducedMotion = useReducedMotion();
+  const guestbookRef = useRef<HTMLElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const makeWishButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -55,11 +61,11 @@ export default function BirthdayWish() {
         if (!response.ok) throw new Error(result.error ?? 'The shared wish wall could not be loaded.');
         if (!cancelled) {
           setGuestWishes(result.wishes ?? []);
-          setGuestStatus('');
+          setGuestLoadError('');
         }
       } catch (error) {
         if (!cancelled) {
-          setGuestStatus(error instanceof Error ? error.message : 'The shared wish wall could not be loaded.');
+          setGuestLoadError(error instanceof Error ? error.message : 'The shared wish wall could not be loaded.');
         }
       } finally {
         if (!cancelled && showLoading) setGuestLoading(false);
@@ -74,6 +80,37 @@ export default function BirthdayWish() {
       window.clearInterval(refreshTimer);
     };
   }, [opened]);
+
+  useEffect(() => {
+    if (!wishFormOpen) return;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const firstField = dialogRef.current?.querySelector<HTMLElement>('input, textarea');
+    firstField?.focus();
+
+    const keepFocusInside = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setWishFormOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), textarea:not(:disabled)');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', keepFocusInside);
+    return () => {
+      document.removeEventListener('keydown', keepFocusInside);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [wishFormOpen]);
 
   const openWish = () => {
     setOpened(true);
@@ -106,6 +143,8 @@ export default function BirthdayWish() {
       setGuestName('');
       setGuestMessage('');
       setGuestStatus('Your wish is on the wall for everyone to see.');
+      setWishFormOpen(false);
+      window.setTimeout(() => guestbookRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }), 280);
     } catch (error) {
       setGuestStatus(error instanceof Error ? error.message : 'Your wish could not be posted. Please try again.');
     } finally {
@@ -249,61 +288,41 @@ export default function BirthdayWish() {
                 ))}
               </div>
 
-              <section className="birthday-wish__guestbook" aria-labelledby="birthday-guestbook-title">
+              <section className="birthday-wish__guestbook" aria-labelledby="birthday-guestbook-title" ref={guestbookRef}>
                 <div className="birthday-wish__guestbook-heading">
-                  <p className="birthday-wish__guestbook-kicker">A FEW WORDS FROM YOUR PEOPLE</p>
-                  <h2 id="birthday-guestbook-title">Leave a little <em>love</em></h2>
-                  <p>Add your birthday wish to Balaji’s celebration wall.</p>
+                  <p className="birthday-wish__guestbook-kicker">A FEW WORDS FROM YOUR PEOPLE <span>· {guestWishes.length} notes</span></p>
+                  <h2 id="birthday-guestbook-title">The birthday <em>wall</em></h2>
+                  <p>Little notes, big love. Leave a wish for Balaji and see it join the celebration.</p>
                 </div>
-                <form className="birthday-wish__guestbook-form" onSubmit={postGuestWish}>
-                  <label>
-                    <span>Your name</span>
-                    <input
-                      autoComplete="name"
-                      maxLength={40}
-                      name="sender"
-                      onChange={(event) => setGuestName(event.target.value)}
-                      placeholder="Who’s sending the good wishes?"
-                      required
-                      value={guestName}
-                    />
-                  </label>
-                  <label>
-                    <span>Your birthday message</span>
-                    <textarea
-                      maxLength={220}
-                      name="message"
-                      onChange={(event) => setGuestMessage(event.target.value)}
-                      placeholder="Write a wish for the year ahead..."
-                      required
-                      rows={3}
-                      value={guestMessage}
-                    />
-                  </label>
-                  <div className="birthday-wish__guestbook-submit">
-                    <span>{guestMessage.length}/220</span>
-                    <button className="birthday-wish__wish-button" type="submit" disabled={guestSubmitting}>
-                      {guestSubmitting ? 'Posting...' : 'Post your wish'} <span aria-hidden="true">✦</span>
-                    </button>
-                  </div>
-                  <p className="birthday-wish__guestbook-note">Once Vercel storage is connected, each wish appears for every visitor.</p>
-                  <p className="birthday-wish__guestbook-status" role="status">{guestStatus}</p>
-                </form>
                 <div className="birthday-wish__guestbook-wall" aria-label="Posted birthday wishes" aria-live="polite">
                   {guestLoading ? (
                     <p className="birthday-wish__guestbook-empty">Gathering birthday wishes...</p>
+                  ) : guestLoadError ? (
+                    <p className="birthday-wish__guestbook-empty">{guestLoadError}</p>
                   ) : guestWishes.length === 0 ? (
-                    <p className="birthday-wish__guestbook-empty">The wall is waiting for its first wish. Make it sparkle.</p>
+                    <p className="birthday-wish__guestbook-empty">The wall is waiting for its first wish. Tap “Make a wish” to pin yours.</p>
                   ) : (
-                    guestWishes.map((wish) => (
-                      <article className="birthday-wish__guest-wish" key={wish.id}>
-                        <span aria-hidden="true">✦</span>
-                        <p>{wish.message}</p>
-                        <footer>— {wish.sender}</footer>
-                      </article>
-                    ))
+                    <AnimatePresence initial={false}>
+                      {guestWishes.map((wish, index) => (
+                        <motion.article
+                          className={`birthday-wish__guest-wish birthday-wish__guest-wish--${index % 4}`}
+                          key={wish.id}
+                          layout
+                          initial={reducedMotion ? false : { opacity: 0, y: -20, scale: 0.82, rotate: index % 2 ? 8 : -8 }}
+                          animate={{ opacity: 1, y: 0, scale: 1, rotate: [-1.5, 1.2, -0.8, 1.7][index % 4] }}
+                          exit={reducedMotion ? undefined : { opacity: 0, scale: 0.85 }}
+                          transition={{ type: 'spring', stiffness: 240, damping: 20, delay: reducedMotion ? 0 : Math.min(index * 0.06, 0.45) }}
+                        >
+                          <span className="birthday-wish__guest-wish-pin" aria-hidden="true">✦</span>
+                          <span className="birthday-wish__guest-wish-label">A WISH FOR BALAJI</span>
+                          <p>{wish.message}</p>
+                          <footer>— {wish.sender}</footer>
+                        </motion.article>
+                      ))}
+                    </AnimatePresence>
                   )}
                 </div>
+                {guestStatus && !wishFormOpen && <p className="birthday-wish__guestbook-status" role="status">{guestStatus}</p>}
               </section>
 
               <div className="birthday-wish__closing">
@@ -332,6 +351,93 @@ export default function BirthdayWish() {
           )}
         </AnimatePresence>
       </div>
+
+      <AnimatePresence>
+        {opened && (
+          <motion.button
+            ref={makeWishButtonRef}
+            className="birthday-wish__fab"
+            type="button"
+            onClick={() => { setGuestStatus(''); setWishFormOpen(true); }}
+            initial={reducedMotion ? false : { opacity: 0, y: 20, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: 15, scale: 0.85 }}
+            transition={{ delay: reducedMotion ? 0 : 0.6, type: 'spring', stiffness: 240, damping: 18 }}
+            aria-label="Make a wish for Balaji"
+            aria-haspopup="dialog"
+            aria-expanded={wishFormOpen}
+          >
+            <MessageCircleHeart aria-hidden="true" />
+            <span>Make a wish</span>
+            <b aria-hidden="true">✦</b>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {wishFormOpen && (
+          <motion.div
+            className="birthday-wish__wish-modal"
+            role="presentation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onMouseDown={(event) => { if (event.target === event.currentTarget) setWishFormOpen(false); }}
+          >
+            <motion.section
+              className="birthday-wish__wish-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="birthday-wish-dialog-title"
+              ref={dialogRef}
+              initial={reducedMotion ? false : { opacity: 0, y: 72, scale: 0.97, rotate: -1.5 }}
+              animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: 18, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 23 }}
+            >
+              <button className="birthday-wish__dialog-close" type="button" aria-label="Close wish form" onClick={() => setWishFormOpen(false)}>
+                <X aria-hidden="true" />
+              </button>
+              <p className="birthday-wish__guestbook-kicker">PIN A LITTLE HAPPINESS</p>
+              <h2 id="birthday-wish-dialog-title">Write your <em>wish</em></h2>
+              <p className="birthday-wish__dialog-intro">Your note will appear on Balaji’s birthday wall for everyone to see.</p>
+              <form className="birthday-wish__guestbook-form" onSubmit={postGuestWish}>
+                <label>
+                  <span>Your name</span>
+                  <input
+                    autoComplete="name"
+                    maxLength={40}
+                    name="sender"
+                    onChange={(event) => setGuestName(event.target.value)}
+                    placeholder="Who’s sending the good wishes?"
+                    required
+                    value={guestName}
+                  />
+                </label>
+                <label>
+                  <span>Your birthday message</span>
+                  <textarea
+                    maxLength={220}
+                    name="message"
+                    onChange={(event) => setGuestMessage(event.target.value)}
+                    placeholder="Write a wish for the year ahead..."
+                    required
+                    rows={4}
+                    value={guestMessage}
+                  />
+                </label>
+                <div className="birthday-wish__guestbook-submit">
+                  <span>{guestMessage.length}/220</span>
+                  <button className="birthday-wish__wish-button" type="submit" disabled={guestSubmitting}>
+                    {guestSubmitting ? 'Pinning your wish...' : 'Pin it to the wall'} <span aria-hidden="true">✦</span>
+                  </button>
+                </div>
+                <p className="birthday-wish__guestbook-status" role="status">{guestStatus}</p>
+              </form>
+            </motion.section>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }

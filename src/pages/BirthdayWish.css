@@ -192,12 +192,13 @@
 .birthday-wish__closing { max-width: 930px; }
 .birthday-wish__footer { padding-bottom: 6px; }
 
-.birthday-wish__guestbook { width: 100%; max-width: 930px; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 22px 38px; margin-top: 30px; padding: clamp(20px, 3vw, 32px); border: 1px solid rgba(245,216,138,.24); border-radius: 19px; background: linear-gradient(135deg, rgba(255,255,255,.075), rgba(255,255,255,.025) 60%), radial-gradient(ellipse at 2% 0%, rgba(219,143,185,.12), transparent 55%); box-shadow: 0 22px 65px rgba(4,2,12,.18), inset 0 1px 0 rgba(255,255,255,.07); text-align: left; }
-.birthday-wish__guestbook-heading { align-self: center; }
+.birthday-wish__guestbook { width: 100%; max-width: 1050px; display: block; margin-top: 34px; padding: clamp(20px, 3vw, 34px); border: 1px solid rgba(245,216,138,.24); border-radius: 19px; background: linear-gradient(135deg, rgba(255,255,255,.075), rgba(255,255,255,.025) 60%), radial-gradient(ellipse at 2% 0%, rgba(219,143,185,.12), transparent 55%); box-shadow: 0 22px 65px rgba(4,2,12,.18), inset 0 1px 0 rgba(255,255,255,.07); text-align: center; scroll-margin: 35px; }
+.birthday-wish__guestbook-heading { margin: 0 auto 28px; }
 .birthday-wish__guestbook-kicker { margin: 0 0 10px; color: var(--wish-gold); font-size: 9px; letter-spacing: .22em; }
+.birthday-wish__guestbook-kicker span { color: rgba(255,247,234,.48); letter-spacing: .08em; }
 .birthday-wish__guestbook-heading h2 { margin: 0; color: #fff6e8; font-family: 'Yeseva One', Georgia, serif; font-size: clamp(1.7rem, 3.3vw, 2.65rem); font-weight: 400; line-height: 1.1; }
 .birthday-wish__guestbook-heading h2 em { color: var(--wish-pink); font-family: 'Great Vibes', cursive; font-size: 1.35em; font-weight: 400; }
-.birthday-wish__guestbook-heading > p:last-child { max-width: 260px; margin: 12px 0 0; color: rgba(255,247,234,.62); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.12rem; line-height: 1.45; }
+.birthday-wish__guestbook-heading > p:last-child { max-width: 460px; margin: 12px auto 0; color: rgba(255,247,234,.62); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.12rem; line-height: 1.45; }
 .birthday-wish__guestbook-form { display: flex; flex-direction: column; gap: 11px; }
 .birthday-wish__guestbook-form label { display: flex; flex-direction: column; gap: 6px; color: rgba(255,247,234,.77); font-size: 10px; letter-spacing: .08em; }
 .birthday-wish__guestbook-form input,
@@ -211,12 +212,35 @@
 .birthday-wish__guestbook-note,
 .birthday-wish__guestbook-status { margin: 0; color: rgba(255,247,234,.42); font-size: 9px; line-height: 1.5; }
 .birthday-wish__guestbook-status { min-height: 14px; color: var(--wish-gold); }
-.birthday-wish__guestbook-wall { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.birthday-wish__guestbook-wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); align-items: start; gap: 20px; padding: 5px 6px 10px; }
 .birthday-wish__guestbook-empty { grid-column: 1 / -1; margin: 0; padding: 15px; border: 1px dashed rgba(245,216,138,.2); border-radius: 10px; color: rgba(255,247,234,.5); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.08rem; text-align: center; }
-.birthday-wish__guest-wish { position: relative; min-width: 0; padding: 15px 16px 13px; border: 1px solid rgba(245,216,138,.15); border-radius: 10px; background: rgba(9,7,20,.35); overflow-wrap: anywhere; }
-.birthday-wish__guest-wish > span { color: var(--wish-gold); font-size: 11px; }
-.birthday-wish__guest-wish p { margin: 5px 0 10px; color: rgba(255,247,234,.83); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.14rem; line-height: 1.4; user-select: text; }
-.birthday-wish__guest-wish footer { color: var(--wish-pink); font-size: 10px; letter-spacing: .06em; }
+.birthday-wish__guest-wish { --note-bg: #f6e7b5; position: relative; min-width: 0; min-height: 175px; padding: 28px 21px 18px; overflow-wrap: anywhere; color: #33283a; background: var(--note-bg); border: 1px solid rgba(255,255,255,.52); border-radius: 3px 3px 13px 3px; box-shadow: 0 17px 28px rgba(0,0,0,.27), inset 0 1px 0 rgba(255,255,255,.55); text-align: left; transform-origin: 50% 0; }
+.birthday-wish__guest-wish::before { position: absolute; top: -8px; left: 50%; width: 51px; height: 18px; content: ''; transform: translateX(-50%) rotate(-3deg); background: rgba(255,255,255,.44); border-left: 1px solid rgba(255,255,255,.35); border-right: 1px solid rgba(255,255,255,.35); box-shadow: 0 2px 5px rgba(55,32,45,.09); }
+.birthday-wish__guest-wish--1 { --note-bg: #f2d6d7; }
+.birthday-wish__guest-wish--2 { --note-bg: #e3d9f2; }
+.birthday-wish__guest-wish--3 { --note-bg: #d7e8dc; }
+.birthday-wish__guest-wish-pin { position: absolute; top: 12px; right: 15px; color: #a36c45; font-size: 12px; }
+.birthday-wish__guest-wish-label { display: block; color: rgba(51,40,58,.56); font-size: 8px; letter-spacing: .17em; }
+.birthday-wish__guest-wish p { margin: 16px 0 18px; color: #33283a; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 600; line-height: 1.35; user-select: text; white-space: pre-wrap; }
+.birthday-wish__guest-wish footer { color: #765069; font-family: 'Great Vibes', cursive; font-size: 1.45rem; line-height: 1.1; text-align: right; }
+.birthday-wish__guestbook-status { width: 100%; margin: 13px 0 0; color: var(--wish-gold); font-size: 11px; }
+
+.birthday-wish__fab { position: fixed; z-index: 50; right: max(18px, calc(env(safe-area-inset-right, 0px) + 14px)); bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px)); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 20px; border: 1px solid rgba(255,241,204,.8); border-radius: 999px; color: #2d1830; background: linear-gradient(120deg, #f7e4b2, #efb8c9 56%, #f4d990); box-shadow: 0 12px 35px rgba(0,0,0,.4), 0 0 30px rgba(244,196,196,.29), inset 0 1px 0 rgba(255,255,255,.8); font-size: 12px; font-weight: 600; letter-spacing: .04em; cursor: pointer; animation: birthday-fab-pulse 3.6s ease-in-out infinite; }
+.birthday-wish__fab svg { width: 20px; height: 20px; }
+.birthday-wish__fab b { color: #956340; font-size: 14px; }
+.birthday-wish__fab:hover { box-shadow: 0 15px 42px rgba(0,0,0,.45), 0 0 36px rgba(244,196,196,.45), inset 0 1px 0 rgba(255,255,255,.9); }
+.birthday-wish__fab:focus-visible,
+.birthday-wish__dialog-close:focus-visible { outline: 2px solid #fff7ea; outline-offset: 4px; }
+.birthday-wish__wish-modal { position: fixed; z-index: 70; inset: 0; display: grid; place-items: end; justify-items: end; padding: 0 clamp(18px, 5vw, 76px); background: rgba(7,5,15,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.birthday-wish__wish-dialog { position: relative; width: min(100%, 510px); max-height: min(84dvh, 760px); margin: 0; overflow: auto; padding: clamp(25px, 6vw, 39px) clamp(25px, 6vw, 39px) max(30px, env(safe-area-inset-bottom, 0px)); border: 1px solid rgba(245,216,138,.48); border-bottom: 0; border-radius: 20px 20px 0 0; color: var(--wish-ink); background: radial-gradient(ellipse at 90% 0%, rgba(219,143,185,.15), transparent 46%), linear-gradient(145deg, #21152d, #100d1d); box-shadow: 0 30px 100px rgba(0,0,0,.56), 0 0 45px rgba(221,163,193,.13), inset 0 1px 0 rgba(255,255,255,.08); }
+.birthday-wish__dialog-close { position: absolute; top: 14px; right: 14px; display: grid; width: 37px; height: 37px; place-items: center; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; color: #fff5e5; background: rgba(255,255,255,.06); cursor: pointer; }
+.birthday-wish__dialog-close svg { width: 17px; height: 17px; }
+.birthday-wish__wish-dialog > .birthday-wish__guestbook-kicker { margin-right: 35px; }
+.birthday-wish__wish-dialog h2 { margin: 0; color: #fff6e8; font-family: 'Yeseva One', Georgia, serif; font-size: clamp(2rem, 7vw, 3.1rem); font-weight: 400; line-height: 1.1; }
+.birthday-wish__wish-dialog h2 em { color: var(--wish-pink); font-family: 'Great Vibes', cursive; font-size: 1.35em; font-weight: 400; }
+.birthday-wish__dialog-intro { margin: 11px 0 22px; color: rgba(255,247,234,.65); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; line-height: 1.45; }
+.birthday-wish__wish-dialog .birthday-wish__guestbook-status { min-height: 16px; margin: 0; }
+@keyframes birthday-fab-pulse { 0%, 100% { box-shadow: 0 12px 35px rgba(0,0,0,.4), 0 0 22px rgba(244,196,196,.24), inset 0 1px 0 rgba(255,255,255,.8); } 50% { box-shadow: 0 12px 35px rgba(0,0,0,.4), 0 0 38px rgba(244,196,196,.49), inset 0 1px 0 rgba(255,255,255,.8); } }
 
 @keyframes birthday-collage-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 @keyframes birthday-photo-in { from { opacity: .3; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
@@ -228,10 +252,10 @@
 @keyframes birthday-flame { from { transform: rotate(39deg) scale(.9); } to { transform: rotate(51deg) scale(1.05); } }
 
 @media (max-width: 700px) {
-  .birthday-wish__frame { padding: 16px 20px 24px; }
+  .birthday-wish__frame { padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 88px); }
   .birthday-wish__masthead { gap: 8px; font-size: 8px; letter-spacing: .15em; }
   .birthday-wish__invitation { min-height: calc(100svh - 55px); }
-  .birthday-wish__celebration { padding-top: 30px; }
+  .birthday-wish__celebration { padding-top: 24px; }
   .birthday-wish__eyebrow { font-size: 8px; letter-spacing: .2em; gap: 8px; }
   .birthday-wish__prelude-layout { grid-template-columns: 1fr; gap: 5px; margin-top: 10px; text-align: center; }
   .birthday-wish__prelude-copy { grid-row: 2; }
@@ -241,24 +265,34 @@
   .birthday-wish__prelude-photos { grid-row: 1; width: min(100%, 380px); height: min(34vh, 280px); min-height: 215px; margin: 1px auto 3px; }
   .birthday-wish__collage-card { width: 46%; height: 46%; padding: 4px 4px 18px; }
   .birthday-wish__collage-card figcaption { right: 6px; bottom: 2px; left: 6px; font-size: 6px; }
-  .birthday-wish__hero-layout { grid-template-columns: 1fr; gap: 25px; margin-top: 13px; }
-  .birthday-wish__gallery { width: min(100%, 400px); margin: 0 auto; }
-  .birthday-wish__hero-photo { height: min(52vh, 440px); min-height: 280px; }
-  .birthday-wish__hero-photo--landscape { height: min(42vh, 350px); }
-  .birthday-wish__title-wrap { text-align: center; }
+  .birthday-wish__hero-layout { display: flex; flex-direction: column; gap: 19px; margin-top: 14px; }
+  .birthday-wish__title-wrap { order: 1; width: 100%; padding: 22px 11px 20px; border: 1px solid rgba(245,216,138,.16); border-radius: 20px; background: linear-gradient(155deg, rgba(255,255,255,.055), rgba(255,255,255,.018)), radial-gradient(ellipse at 50% 0%, rgba(221,163,193,.14), transparent 63%); box-shadow: inset 0 1px 0 rgba(255,255,255,.055); text-align: center; }
+  .birthday-wish__gallery { order: 2; width: min(100%, 440px); margin: 0 auto; }
+  .birthday-wish__hero-photo { height: min(42svh, 390px); min-height: 250px; padding: 7px; }
+  .birthday-wish__hero-photo--landscape { height: min(34svh, 300px); min-height: 220px; }
+  .birthday-wish__photo-frame { inset: 13px; }
+  .birthday-wish__photo-caption { right: 15px; bottom: 15px; left: 15px; padding: 8px 10px; font-size: 7px; }
+  .birthday-wish__gallery-controls { margin-top: 11px; }
+  .birthday-wish__thumbnails { margin-top: 9px; }
   .birthday-wish__title { align-items: center; }
-  .birthday-wish__title > span { font-size: clamp(3.7rem, 17vw, 6.3rem); }
-  .birthday-wish__title em { font-size: clamp(5.5rem, 23vw, 8.2rem); }
+  .birthday-wish__pretitle { margin-bottom: 6px; font-size: clamp(1rem, 4.3vw, 1.28rem); letter-spacing: .08em; }
+  .birthday-wish__title > span { font-size: clamp(3.5rem, 16vw, 5.8rem); }
+  .birthday-wish__title em { margin-top: 0; font-size: clamp(5.15rem, 22vw, 7.7rem); }
   .birthday-wish__name { margin-left: 0; }
   .birthday-wish__title-rule { justify-content: center; margin-right: auto; margin-left: auto; }
   .birthday-wish__subtitle { margin-right: auto; margin-left: auto; }
-  .birthday-wish__hero-layout .birthday-wish__message { margin: 14px auto 0; text-align: center; }
-  .birthday-wish__hero-layout + .birthday-wish__wish-grid { margin-top: 24px; }
+  .birthday-wish__hero-layout .birthday-wish__message { margin: 13px auto 0; font-size: clamp(1.08rem, 4.4vw, 1.28rem); line-height: 1.48; text-align: center; }
+  .birthday-wish__hero-layout + .birthday-wish__wish-grid { margin-top: 22px; }
   .birthday-wish__wish-card { text-align: left; }
-  .birthday-wish__guestbook { grid-template-columns: 1fr; gap: 18px; margin-top: 23px; padding: 19px 15px; }
+  .birthday-wish__guestbook { margin-top: 24px; padding: 23px 14px; border-radius: 17px; }
   .birthday-wish__guestbook-heading { text-align: center; }
   .birthday-wish__guestbook-heading > p:last-child { margin-right: auto; margin-left: auto; }
-  .birthday-wish__guestbook-wall { grid-column: auto; grid-template-columns: 1fr; }
+  .birthday-wish__guestbook-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 5px 1px 8px; }
+  .birthday-wish__guest-wish { min-height: 165px; padding: 25px 14px 15px; }
+  .birthday-wish__guest-wish p { font-size: 1.13rem; }
+  .birthday-wish__fab { right: max(13px, calc(env(safe-area-inset-right, 0px) + 10px)); bottom: max(13px, calc(env(safe-area-inset-bottom, 0px) + 10px)); min-height: 50px; padding: 0 16px; font-size: 11px; }
+  .birthday-wish__wish-modal { padding-right: 0; padding-left: 0; }
+  .birthday-wish__wish-dialog { width: 100%; max-height: 90dvh; padding: 28px 20px max(24px, env(safe-area-inset-bottom, 0px)); }
   .birthday-wish__wish-grid { grid-template-columns: 1fr; gap: 8px; }
   .birthday-wish__wish-card { min-height: 0; padding: 13px 15px; display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; }
   .birthday-wish__wish-number { grid-row: span 2; padding-top: 2px; }
@@ -277,6 +311,7 @@
   .birthday-wish__title em { font-size: 4.8rem; }
   .birthday-wish__message { margin: 17px auto 20px; font-size: 1.08rem; }
   .birthday-wish__hero-layout .birthday-wish__message { margin-top: 12px; }
+  .birthday-wish__guestbook-wall { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
