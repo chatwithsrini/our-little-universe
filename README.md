@@ -236,6 +236,16 @@ netlify deploy --build --prod   # publish
 
 After changing photos, the movie or the config, push or redeploy and the site updates in about a minute.
 
+### Shared birthday wishes (Vercel)
+
+The birthday guestbook uses a private Vercel Blob store so submitted wishes can be read by every visitor without exposing the storage token. After importing the project into Vercel:
+
+1. Open the project's **Storage** tab and create a **Blob** store with **Private** access.
+2. Connect the store to this Vercel project for Production and Preview. Vercel supplies the function's OIDC connection automatically.
+3. Redeploy the site. The guestbook API is in `api/wishes.ts`.
+
+The regular Vite dev server does not run Vercel Functions. Use `vercel dev` with a linked project and the store connected to Development to exercise shared wishes locally.
+
 ## 15. Share it privately
 
 Please read this before uploading personal photos or videos.
