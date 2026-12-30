@@ -27,8 +27,8 @@ export function AnimatedLoveLetter({ onComplete }: Props) {
     if (phase !== 'envelope') return;
     setPhase('opening');
     sfx('seal');
-    after(700, () => sfx('envelope'));
-    after(1300, () => goldSparkles(0.5, 0.45));
+    after(reduced ? 100 : 700, () => sfx('envelope'));
+    if (!reduced) after(1300, () => goldSparkles(0.5, 0.45));
     after(reduced ? 400 : 3000, () => {
       setPhase('letter');
       playVoiceover('letter');
@@ -40,9 +40,10 @@ export function AnimatedLoveLetter({ onComplete }: Props) {
       <FloatingPetals />
       <AnimatePresence mode="wait">
         {phase === 'intro' && (
-          <motion.div key="intro" className="scene" exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+          <motion.div key="intro" className="scene" exit={{ opacity: 0 }} transition={{ duration: .2 }}>
             <SequencedText
               lines={letter.introLines}
+              continueLabel="Go to envelope"
               startDelay={800}
               interval={2600}
               hold={1400}
@@ -53,7 +54,7 @@ export function AnimatedLoveLetter({ onComplete }: Props) {
         )}
 
         {(phase === 'envelope' || phase === 'opening') && (
-          <motion.div key="env" className="scene gap-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9 }}>
+          <motion.div key="env" className="scene gap-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
             <Envelope opening={phase === 'opening'} onOpen={open} />
             {phase === 'envelope' && (
               <motion.p
@@ -86,8 +87,8 @@ function Envelope({ opening, onOpen }: { opening: boolean; onOpen: () => void })
       aria-label="Open the envelope"
       className="relative block"
       style={{ width: 'min(84vw, 360px)', aspectRatio: '1.45', perspective: 900 }}
-      animate={opening ? { scale: 1.12, y: 30 } : { y: [0, -10, 0], rotate: [-1.5, 1.5, -1.5] }}
-      transition={opening ? { duration: 1.2, ease: 'easeInOut' } : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+      animate={opening ? { scale: 1.12, y: 30 } : { y: 0, rotate: -1.5 }}
+      transition={{ duration: opening ? 1.2 : .24, ease: 'easeInOut' }}
     >
       {/* letter peeking out */}
       <motion.div
@@ -193,7 +194,7 @@ function LetterPaper({ onContinue }: { onContinue: () => void }) {
   const paragraphs = full.slice(0, count).split(/\n\s*\n/);
 
   return (
-    <div className="scene !justify-start !pb-[max(env(safe-area-inset-bottom),1rem)]">
+    <div className="scene letter-paper">
       <motion.div
         className="relative flex max-h-full w-full max-w-[620px] flex-col overflow-hidden rounded-lg"
         style={{
@@ -208,7 +209,7 @@ function LetterPaper({ onContinue }: { onContinue: () => void }) {
       >
         <div className="pointer-events-none absolute inset-x-0 top-1/3 h-px bg-[#e4d3b4]" />
         <div className="pointer-events-none absolute inset-x-0 top-2/3 h-px bg-[#e4d3b4]" />
-        <div ref={scrollRef} className="relative overflow-y-auto overscroll-contain px-6 py-7 text-left sm:px-10" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div ref={scrollRef} tabIndex={0} role="region" aria-label="Your letter" className="relative overflow-y-auto overscroll-contain px-6 py-7 text-left sm:px-10" style={{ WebkitOverflowScrolling: 'touch' }}>
           <div aria-hidden={!done} className="select-text">
             {paragraphs.map((p, i) => (
               <p
@@ -225,7 +226,7 @@ function LetterPaper({ onContinue }: { onContinue: () => void }) {
             ))}
           </div>
           {/* Full text for screen readers immediately */}
-          <div className="sr-only">{full}</div>
+          {!done && <div className="sr-only">{full}</div>}
 
           {done && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>
@@ -238,14 +239,14 @@ function LetterPaper({ onContinue }: { onContinue: () => void }) {
                     className="font-serif text-[1.08rem] italic text-[#5a3a28]"
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 1 + i * 1.4 }}
+                    transition={{ delay: reduced ? 0 : .12 * i }}
                   >
                     {ps}
                   </motion.p>
                 ))}
               </div>
               <div className="mt-8 flex justify-center pb-2">
-                <GlowButton onClick={onContinue} delay={1 + letter.postscript.length * 1.4 + 0.6}>
+                <GlowButton onClick={onContinue}>
                   {letter.button}
                 </GlowButton>
               </div>

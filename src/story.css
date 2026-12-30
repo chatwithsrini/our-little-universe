@@ -1,0 +1,154 @@
+.story {
+  --bar: calc(70px + env(safe-area-inset-top));
+  background: radial-gradient(ellipse at 50% 105%, #36203d, transparent 70%), #0c091a;
+  font-family: var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.story .nebula { filter: none; opacity: .75 }
+.story .chapter { position: absolute; inset: var(--bar) 0 0; overflow: hidden }
+.chapter-content:focus { outline: none }
+.story .scene {
+  padding-block: 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #ffe2a84d transparent;
+  justify-content: safe center;
+}
+.story .scene > * { flex-shrink: 0; max-width: 100% }
+.story .scene > .max-w-md { max-width: min(28rem, 100%) }
+.story .scene > .max-w-lg { max-width: min(32rem, 100%) }
+.story .scene > .max-w-xl { max-width: min(36rem, 100%) }
+.story .scene :is(p,h1,h2) { text-wrap: balance }
+.story :is(button, input[type=range]) {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+  transition: background-color .18s, color .18s, border-color .18s, box-shadow .18s;
+}
+.story button:disabled { cursor: default }
+.story .btn-glow { min-height: 54px; max-width: 100%; line-height: 1.35; text-wrap: balance }
+.story .btn-ghost { min-height: 44px; font-size: 14px; font-weight: 500 }
+.story .glass { border-color: #ffefd834; box-shadow: inset 0 1px 0 #fff1d616; background: #fbdaec0b }
+.story .text-glow-gold { color: #ffde9c; text-shadow: 0 0 18px #ffc3644d }
+.story .text-glow-pink { color: #ffbad2; text-shadow: 0 0 18px #fb80a54d }
+.story .text-gold-gradient { background-image: linear-gradient(105deg,#fff5dd,#ffdc91,#ffb997,#ffe7b7,#fff5dd); filter: none }
+.story .font-serif { font-weight: 600; line-height: 1.27 }
+.story .font-script { line-height: 1.25 }
+.story .story-cover {
+  padding: max(env(safe-area-inset-top),1rem) 1.5rem max(env(safe-area-inset-bottom),1rem);
+  background: radial-gradient(ellipse at 50% 25%,#f6938530,transparent 38%),
+    radial-gradient(ellipse at 48% 120%,#794d8f40,transparent 62%);
+}
+.story-cover::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' width='140' height='140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.7' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.07'/%3E%3C/svg%3E");
+}
+.story-moon { width: min(82vw, 43svh, 420px); filter: drop-shadow(0 0 17px #ffca8257) }
+.dedication { font-size: 12px; letter-spacing: .29em; text-transform: uppercase; color: #ffdbad; margin: 2.4svh 0 1.6svh; font-weight: 600 }
+.story-cover h1 { font: 480 clamp(48px, min(15vw, 10svh),105px)/1.02 var(--font-display); letter-spacing: -.055em }
+.story-cover h1 em { display: inline-block; font: 400 1.34em/1 var(--font-script); color: #ffc0c7; letter-spacing: -.025em; transform: rotate(-5deg); margin: .05em 0 0 }
+.story-subtitle { margin: 2svh 0 4svh; color: #f6e8e3d9; font-size: clamp(16px, 2svh, 19px) }
+.story-cover .btn-glow { gap: 18px; padding-inline: 32px }
+.cover-sound { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 0 14px; font-size: 14px; color: #fff1e2cd; border-radius: 99px }
+.story-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--bar);
+  padding: env(safe-area-inset-top) max(14px,4vw,env(safe-area-inset-right)) 0 max(14px,4vw,env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  z-index: 45;
+  background: linear-gradient(#090714a1, transparent);
+}
+.story-icon { border-radius: 50%; display: grid; place-items: center; border: 1px solid #ffdbab40; color: #ffdeb0; background: #271a32a3 }
+.story-icon:hover, .cover-sound:hover, .story .btn-ghost:hover { background: #ffdbab24; color: white }
+.chapter-progress { display: grid; gap: 8px; width: min(76%,235px); margin: auto; color: #ffead2; font-size: 14px; font-weight: 600 }
+.chapter-progress span { display: flex; justify-content: space-between; gap: 5px }
+.chapter-progress b { font-weight: 500; color: #edc7c6; white-space: nowrap; font-variant-numeric: tabular-nums }
+.chapter-progress div { display: flex; gap: 4px }
+.chapter-progress i { height: 3px; background: #ffedd731; flex: 1; border-radius: 4px }
+.chapter-progress i.lit { background: #ffd496; box-shadow: 0 0 6px #ffba7c88 }
+.story-dialog { margin: auto; width: min(365px,92vw); max-height: 90dvh; color: var(--color-ivory); border-radius: 24px; border: 1px solid #ffdda639; background: #22162f }
+.story-dialog > div { padding: 30px 24px; display: grid; gap: 14px; text-align: center }
+.story-dialog h2 { font: 500 28px/1.2 var(--font-display); letter-spacing: -.03em; margin: 0 22px }
+.story-dialog p { color: #f0dde5; margin: 0 0 6px }
+.story-dialog .story-icon { position: absolute; right: 8px; top: 8px; background: transparent; border: none }
+.story-dialog::backdrop { background: #05020da8; backdrop-filter: blur(6px) }
+.story-dialog label { display: flex; flex-wrap: wrap; justify-content: space-between; text-align: left }
+.story-dialog input { width: 100%; accent-color: #ffc19d }
+@media (max-height: 530px) {
+  .story { --bar: calc(54px + env(safe-area-inset-top)) }
+  .story-moon { display: none }
+  .story-cover h1 { font-size: 44px }
+  .story .scene { padding-block: 10px max(14px,env(safe-area-inset-bottom)) }
+  .story .cover-sound { margin: 0 }
+}
+@media (max-width: 359px) {
+  .chapter-progress { width: 88%; font-size: 13px }
+  .story .scene { padding-inline: 14px }
+  .story .btn-glow { padding-inline: 20px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story *, .story *::before, .story *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+.story .font-serif.italic { font-weight: 600 }
+.story .letter-paper > div { min-height: 0; flex-shrink: 1; max-width: 620px }
+.letter-paper [role=region]:focus-visible { outline-offset: -4px; outline-color: #a45263; border-radius: 8px }
+.letter-paper p { user-select: text }
+.story .letter-paper p { text-wrap: wrap }
+.story .pin-screen button { transition: background-color .15s }
+.pin-screen button:hover { background-color: #ffdead29 }
+.story .pin-screen .pin-feedback { max-width: 380px }
+.story .forever-question { justify-content: flex-start }
+.story .puzzle-actions { max-width: 450px }
+.puzzle-actions .btn-ghost { padding-inline: 12px }
+.story .puzzle-actions button[aria-pressed=true] { background: #ffe0a5; color: #332031 }
+.story .puzzle-actions button:disabled { opacity: .55 }
+.movie-controls { container-type: inline-size }
+.movie-controls button { display: flex; align-items: center; justify-content: center; border-radius: 50px }
+.movie-controls button:hover { background: #ffffff26 }
+@container (width < 335px) {
+  .movie-volume { display: none }
+}
+@media (max-height: 760px) {
+  .story .scene.puzzle-round { padding-block: 8px max(10px, env(safe-area-inset-bottom)); gap: 9px }
+  .story .puzzle-round h2 { font-size: 30px }
+  .story .pin-lock { display: none }
+  .story .pin-screen { gap: 10px }
+  .story .pin-clock > p:first-child { font-size: 40px }
+  .story .lifetime { gap: 8px }
+  .story .lifetime > div { padding-block: 8px }
+  .story .lifetime span:first-child { font-size: clamp(16px,4.8vw,21px) }
+  .story .forever-question { gap: 10px }
+  .forever-question h2 { font-size: 23px }
+  .forever-question > div:first-child > div:first-child { display: none }
+}
+@media (max-height: 644px) {
+  .story .birthday-scene:has(.story-cake) { padding-block: 6px max(10px, env(safe-area-inset-bottom)); gap: 6px }
+  .story .story-cake { gap: 8px }
+  .story-cake > svg { width: min(70vw, 31svh) }
+  .story-cake [aria-live]:empty { display: none }
+  .story .pin-clock { display: none }
+  .story .reel-frame { min-width: min(92vw,350px); margin-top: 4px }
+}
+@media (max-height: 475px) {
+  .story .reel-frame { min-width: min(92vw, 520px) }
+}
+.reaction-dialog { margin: auto; width: 100%; height: 100%; max-width: none; max-height: none; color: var(--color-ivory); background: transparent }
+.reaction-dialog::backdrop { background: #0b0619ed; backdrop-filter: blur(5px) }
+.story .scene.story-finale { padding-block: 0 }
+.story-finale .btn-ghost { margin-top: 12px }
+.story .birthday-scene { gap: clamp(14px,2.2svh,26px) }
+.birthday-scene h1 { font-size: clamp(26px, 7vw, 48px) }
+.birthday-scene .lifetime { margin-top: 4px }
+.story .cinema-entry > div { margin-block: auto; gap: 14px }
+@media (max-height: 760px) {
+  .story .forever-question { justify-content: safe center }
+  .story .story-finale .font-birthday { font-size: 25px }
+  .story .cinema-entry > div { padding-bottom: 14px }
+}

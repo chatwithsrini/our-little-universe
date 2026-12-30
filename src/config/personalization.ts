@@ -24,8 +24,8 @@ export const personalization: PersonalizationConfig = {
   person,
 
   loading: {
-    line: 'Preparing a little magic for you...',
-    beginButton: 'Touch to begin',
+    line: 'A birthday story in nine chapters.',
+    beginButton: 'Begin our story',
     resumeButton: 'Continue our story',
   },
 
@@ -36,8 +36,8 @@ export const personalization: PersonalizationConfig = {
       'Among billions of people...',
       'One little Cupid had a very special mission.',
     ],
-    title: "LET'S BEGIN!! THE GAME SHOT",
-    instructions: ['Help Cupid find his perfect target.', 'Drag, aim and release the arrow.'],
+    title: "Cupid’s arrow",
+    instructions: ['Help Cupid find his perfect target.', 'Pull back, aim at the heart and release.'],
     failureMessages: [
       'Oops! Cupid needs more practice.',
       'Even love needs a little aim!',
@@ -50,7 +50,7 @@ export const personalization: PersonalizationConfig = {
       'Nobody warned me about the side effects...',
       'Now I have to love and annoy you forever! 😂',
     ],
-    beginButton: 'Lets Move On!',
+    beginButton: 'Continue our story',
     difficulty: 'normal',
     image: null, // e.g. '/images/characters/cupid.png'
   },

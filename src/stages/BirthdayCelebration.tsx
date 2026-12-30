@@ -47,12 +47,12 @@ export function BirthdayCelebration({ onComplete }: Props) {
       <FallingPetals />
       <AnimatePresence mode="wait">
         {scene === 'greeting' && (
-          <motion.div key="greeting" className="scene scene-scroll gap-6" exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+          <motion.div key="greeting" className="scene birthday-scene gap-6" exit={{ opacity: 0 }} transition={{ duration: .2 }}>
             <motion.h1
-              className="text-gold-gradient mt-4 font-birthday text-[2.15rem] leading-tight sm:text-5xl"
+              className="text-gold-gradient mt-1 font-birthday text-[2.15rem] leading-tight sm:text-5xl"
               initial={{ opacity: 0, scale: 0.8, filter: 'blur(10px)' }}
               animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 1.6, ease: 'easeOut' }}
+              transition={{ duration: .35, ease: 'easeOut' }}
             >
               {birthday.heading}
             </motion.h1>
@@ -66,19 +66,19 @@ export function BirthdayCelebration({ onComplete }: Props) {
             />
             {greetingReady && (
               <>
-                <LifetimeCounters />
-                <div className="pb-16">
-                  <GlowButton onClick={() => setScene('cake')} delay={1.2}>
+                <div className="pb-3">
+                  <GlowButton onClick={() => setScene('cake')}>
                     {birthday.makeWishButton}
                   </GlowButton>
                 </div>
+                <LifetimeCounters />
               </>
             )}
           </motion.div>
         )}
 
         {scene === 'cake' && (
-          <motion.div key="cake" className="scene scene-scroll gap-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9 }}>
+          <motion.div key="cake" className="scene birthday-scene gap-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
             <SequencedText
               lines={birthday.cakeLines}
               interval={1500}

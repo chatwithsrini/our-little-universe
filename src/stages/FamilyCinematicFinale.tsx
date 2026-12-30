@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAudio } from '../audio/AudioManager';
 import { BabyFootprints, FamilySilhouette } from '../components/characters/FamilySilhouette';
 import { Fireworks } from '../components/common/Fireworks';
@@ -75,11 +75,10 @@ function FinaleRun({ reduced, onReplay }: { reduced: boolean; onReplay: () => vo
   const [fireworks, setFireworks] = useState(false);
   const illustration = useImageSrc(finale.illustration, null);
   const arrival = formatArrivalWindow(finale.arrivalStart, finale.arrivalEnd);
-  const signatureRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     playMusic('finale');
-    if (reduced) return;
+    if (reduced) { setBeat('family'); return; }
     after(2000 * k, () => setBeat('three'));
     after(2300 * k, () => sfx('heartbeat'));
     after(3100 * k, () => sfx('heartbeat'));
@@ -94,12 +93,6 @@ function FinaleRun({ reduced, onReplay }: { reduced: boolean; onReplay: () => vo
 
   const d = (s: number) => (reduced ? 0 : s * k);
 
-  useEffect(() => {
-    if (beat !== 'family') return;
-    after((reduced ? 0 : 4800 * k) + 900, () =>
-      signatureRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }),
-    );
-  }, [beat, after, k, reduced]);
   const lines: { text: string; className: string; at: number }[] = [
     { text: finale.heading, className: 'text-gold-gradient font-birthday text-[1.9rem] leading-tight sm:text-5xl', at: 0.9 },
     { text: finale.line2026, className: 'font-serif text-xl text-ivory/90 sm:text-2xl', at: 1.7 },
@@ -116,9 +109,9 @@ function FinaleRun({ reduced, onReplay }: { reduced: boolean; onReplay: () => vo
       <div className="absolute inset-0 bg-gradient-to-b from-[#05030c] via-royal/60 to-midnight" aria-hidden="true" />
       <Fireworks active={fireworks} gentle heartShaped rate={0.55} colors={['#FF4D88', '#FFD700', '#FFF4E0']} />
 
-      <div className="scene scene-scroll">
+      <div className="scene story-finale">
         <div className="my-auto flex w-full flex-col items-center gap-5 py-4">
-          <div className="relative w-full max-w-md" style={{ height: 'min(36svh, 330px)' }}>
+          <div className="relative w-full max-w-md" style={{ height: 'min(30svh, 300px)' }}>
             <AnimatePresence>
               {beat !== 'family' && (
                 <motion.div
@@ -203,7 +196,6 @@ function FinaleRun({ reduced, onReplay }: { reduced: boolean; onReplay: () => vo
                     </motion.p>
                   ))}
                   <motion.div
-                    ref={signatureRef}
                     className="mt-3 flex scroll-mb-16 flex-col items-center"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -219,13 +211,13 @@ function FinaleRun({ reduced, onReplay }: { reduced: boolean; onReplay: () => vo
                     type="button"
                     className="btn-ghost mt-6 text-xs"
                     initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.7 }}
-                    transition={{ delay: d(6.5) + 1 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: d(5.3) }}
                     onClick={onReplay}
                   >
                     <RotateCcw size={13} /> Watch this moment again
                   </motion.button>
-                  <div className="h-14" />
+
                 </motion.div>
               )}
             </AnimatePresence>

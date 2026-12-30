@@ -10,6 +10,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "moduleDetection": "force",
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["vite.config.ts"]

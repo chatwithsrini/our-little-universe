@@ -1,7 +1,11 @@
 import { get, list, put } from '@vercel/blob';
 import { randomUUID } from 'node:crypto';
+import { birthday } from '../src/config/birthday.js';
 
-const PREFIX = 'birthday-wishes/';
+// Keep the original guestbook intact. A new recipient gets a separate store prefix.
+const PREFIX = birthday.name === 'Balaji'
+  ? 'birthday-wishes/'
+  : `birthday-cards/${Buffer.from(birthday.name).toString('base64url')}/`;
 const MAX_STORED_WISHES = 300;
 const MAX_DISPLAYED_WISHES = 30;
 const responseHeaders = {

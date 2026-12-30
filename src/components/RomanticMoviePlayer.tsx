@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Captions, Maximize, Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAudio } from '../audio/AudioManager';
 import { probeMedia } from '../audio/engine';
 import { personalization } from '../config/personalization';
 import { useImageSrc } from '../hooks/useImageSrc';
@@ -68,9 +69,13 @@ function VideoPlayer({ onEnded, onError }: { onEnded: () => void; onError: () =>
   const [playing, setPlaying] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
   const [buffering, setBuffering] = useState(true);
-  const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState(1);
+  const { muted: silent, volume, setVolume, toggleMute } = useAudio();
+  const muted = silent || volume === 0;
+  useEffect(() => {
+    if (ref.current) ref.current.volume = volume;
+  }, [volume]);
   const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [subs, setSubs] = useState(true);
   const [ended, setEnded] = useState(false);
   const [aspect, setAspect] = useState(16 / 9);
@@ -118,6 +123,7 @@ function VideoPlayer({ onEnded, onError }: { onEnded: () => void; onError: () =>
         onLoadedMetadata={(e) => {
           const v = e.currentTarget;
           if (v.videoWidth && v.videoHeight) setAspect(v.videoWidth / v.videoHeight);
+          if (Number.isFinite(v.duration)) setDuration(v.duration);
           v.volume = volume;
         }}
         onWaiting={() => setBuffering(true)}
@@ -164,11 +170,16 @@ function VideoPlayer({ onEnded, onError }: { onEnded: () => void; onError: () =>
         </button>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-black/80 to-transparent px-4 pb-3 pt-8">
-        <div className="h-1 overflow-hidden rounded-full bg-ivory/20">
-          <div className="h-full bg-gradient-to-r from-love to-gold" style={{ width: `${progress * 100}%` }} />
-        </div>
-        <div className="flex items-center gap-2 text-ivory">
+      <div className="movie-controls absolute inset-x-0 bottom-0 flex flex-col bg-gradient-to-t from-black/90 to-transparent px-2 pb-1">
+        <input type="range" aria-label="Seek movie" className="w-full accent-[#ffcb9c]" disabled={!duration}
+          aria-valuetext={`${Math.round(duration * progress)} of ${Math.round(duration)} seconds`}
+          min={0} max={duration} step={0.1} value={duration * progress}
+          onChange={event => {
+            const seconds = Number(event.target.value);
+            if (ref.current) ref.current.currentTime = seconds;
+            setProgress(seconds / duration);
+          }}/>
+        <div className="flex items-center text-ivory">
           {ended ? (
             <button type="button" className="p-2" aria-label="Replay" onClick={() => { if (ref.current) ref.current.currentTime = 0; play(); }}>
               <RotateCcw size={20} />
@@ -178,7 +189,10 @@ function VideoPlayer({ onEnded, onError }: { onEnded: () => void; onError: () =>
               {playing ? <Pause size={20} /> : <Play size={20} />}
             </button>
           )}
-          <button type="button" className="p-2" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted((m) => !m)}>
+          <button type="button" className="p-2" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => {
+            if (!volume) setVolume(.5);
+            else toggleMute();
+          }}>
             {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
           </button>
           <input
@@ -188,13 +202,8 @@ function VideoPlayer({ onEnded, onError }: { onEnded: () => void; onError: () =>
             step={0.05}
             value={muted ? 0 : volume}
             aria-label="Movie volume"
-            className="hidden w-20 accent-[#FF4D88] sm:block"
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              setVolume(v);
-              setMuted(v === 0);
-              if (ref.current) ref.current.volume = v;
-            }}
+            className="movie-volume w-20 accent-[#ffcb9c]"
+            onChange={e => setVolume(Number(e.target.value))}
           />
           <div className="flex-1" />
           {video.subtitles && (
@@ -269,7 +278,6 @@ function FallbackSlideshow({ onEnded }: { onEnded: () => void }) {
   const finishedRef = useRef(false);
 
   useEffect(() => {
-    if (paused) return;
     if (i >= total) {
       if (!finishedRef.current) {
         finishedRef.current = true;
@@ -277,6 +285,7 @@ function FallbackSlideshow({ onEnded }: { onEnded: () => void }) {
       }
       return;
     }
+    if (paused) return;
     const id = window.setTimeout(() => setI((n) => n + 1), i === slides.length ? 6000 : SLIDE_MS);
     return () => window.clearTimeout(id);
   }, [i, paused, total, slides.length, onEnded]);
@@ -314,10 +323,10 @@ function FallbackSlideshow({ onEnded }: { onEnded: () => void }) {
         ))}
       </div>
       <div className="absolute bottom-3 right-3 flex gap-2">
-        <button type="button" className="btn-ghost !min-h-9 !px-3 text-xs" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}>
+        <button type="button" className="btn-ghost !px-3 text-xs" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}>
           {paused ? <Play size={14} /> : <Pause size={14} />}
         </button>
-        <button type="button" className="btn-ghost !min-h-9 !px-3 text-xs" onClick={() => setI(total)}>
+        <button type="button" className="btn-ghost !px-3 text-xs" onClick={() => setI(total)}>
           Skip <SkipForward size={14} />
         </button>
       </div>

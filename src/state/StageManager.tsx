@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useReducedMotion } from '../hooks/useMotionPrefs';
 import { personalization } from '../config/personalization';
 import type { StageId } from '../types/config';
 
@@ -48,7 +49,7 @@ function load(): PersistedState {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return initialState;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
-    const stageIndex = Math.min(STAGES.length - 1, Math.max(0, Number(parsed.stageIndex) || 0));
+    const stageIndex = Math.min(STAGES.length - 1, Math.max(0, Math.trunc(Number(parsed.stageIndex)) || 0));
     return {
       stageIndex,
       furthest: Math.max(stageIndex, Number(parsed.furthest) || 0),
@@ -61,12 +62,13 @@ function load(): PersistedState {
 }
 
 const StageContext = createContext<StageApi | null>(null);
-const PHRASE_MS = 2600;
+const PHRASE_MS = 1800;
 
 export function StageManager({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedState>(load);
   const [transitionPhrase, setTransitionPhrase] = useState<string | null>(null);
-  const [hasProgress] = useState(() => load().stageIndex > 0);
+  const hasProgress = state.stageIndex > 0;
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     try {
@@ -77,24 +79,28 @@ export function StageManager({ children }: { children: ReactNode }) {
   }, [state]);
 
   const phraseTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (phraseTimer.current !== null) window.clearTimeout(phraseTimer.current);
+  }, []);
   const showPhrase = useCallback((phrase: string | undefined) => {
-    if (!phrase) return;
+    if (!phrase || reduced) return;
     if (phraseTimer.current !== null) window.clearTimeout(phraseTimer.current);
     setTransitionPhrase(phrase);
     phraseTimer.current = window.setTimeout(() => setTransitionPhrase(null), PHRASE_MS);
-  }, []);
+  }, [reduced]);
 
   const completeStage = useCallback(
     (from: StageId) => {
+      if (STAGES[state.stageIndex] !== from || state.stageIndex >= STAGES.length - 1) return;
+      showPhrase(personalization.gameplay.transitionPhrases[STAGES[state.stageIndex + 1]]);
       setState((s) => {
         // Ignore duplicate completions from a scene that already advanced.
         if (STAGES[s.stageIndex] !== from || s.stageIndex >= STAGES.length - 1) return s;
         const next = s.stageIndex + 1;
-        showPhrase(personalization.gameplay.transitionPhrases[STAGES[next]]);
         return { ...s, stageIndex: next, furthest: Math.max(s.furthest, next) };
       });
     },
-    [showPhrase],
+    [showPhrase, state.stageIndex],
   );
 
   const setForeverAnswer = useCallback((answer: ForeverAnswer) => {

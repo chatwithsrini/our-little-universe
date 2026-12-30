@@ -55,6 +55,9 @@ export function ForeverChallenge({ onComplete }: Props) {
   const noRef = useRef<HTMLButtonElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const yesRef = useRef<HTMLButtonElement>(null);
+  const compact = () => window.innerWidth < 360 || window.innerHeight < 680;
+  const [smallArena, setSmallArena] = useState(compact);
+  const stationary = reduced || smallArena;
   const [yesPos, setYesPos] = useState<{ x: number; y: number } | null>(null);
   const [bounce, setBounce] = useState(0);
   const [trail, setTrail] = useState<{ from: { x: number; y: number }; to: { x: number; y: number }; id: number } | null>(null);
@@ -75,9 +78,11 @@ export function ForeverChallenge({ onComplete }: Props) {
 
   useLayoutEffect(() => {
     if (phase !== 'question') return;
-    if (challengeRef.current.attempts === 0) placeAtSlot();
+    setSmallArena(compact());
+    placeAtSlot();
     const onResize = () => {
-      if (challengeRef.current.attempts === 0) {
+      setSmallArena(compact());
+      if (challengeRef.current.attempts === 0 || reduced || compact()) {
         placeAtSlot();
         return;
       }
@@ -88,14 +93,14 @@ export function ForeverChallenge({ onComplete }: Props) {
         p
           ? {
               x: Math.min(Math.max(12, p.x), arena.clientWidth - yes.offsetWidth - 12),
-              y: Math.min(Math.max(48, p.y), arena.clientHeight - yes.offsetHeight - 80),
+              y: Math.min(Math.max(48, p.y), arena.clientHeight - yes.offsetHeight - 12),
             }
           : p,
       );
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [phase, placeAtSlot]);
+  }, [phase, placeAtSlot, reduced]);
 
   const moveYes = () => {
     const arena = arenaRef.current;
@@ -106,8 +111,7 @@ export function ForeverChallenge({ onComplete }: Props) {
     const obstacles = [relRect(noRef.current), relRect(questionRef.current)]
       .filter((r): r is Rect => r !== null)
       .map((r) => inflate(r, 14));
-    // keep clear of the floating music / restart controls in the corners
-    obstacles.push({ x: 0, y: h - 76, width: 76, height: 76 }, { x: w - 84, y: h - 84, width: 84, height: 84 });
+    if (stationary) return yesPos;
     const next = pickEscapePosition({
       bounds: { x: 0, y: 44, width: w, height: h - 44 },
       size: { width: yes.offsetWidth, height: yes.offsetHeight },
@@ -160,7 +164,7 @@ export function ForeverChallenge({ onComplete }: Props) {
 
   const onNo = () => {
     const now = performance.now();
-    if (now < lockUntil.current) return;
+    if (now < lockUntil.current || challengeRef.current.phase === 'final') return;
     lockUntil.current = now + 600;
     const msg = pickDifferent(forever.noReactions, lastNo.current);
     lastNo.current = msg;
@@ -185,13 +189,43 @@ export function ForeverChallenge({ onComplete }: Props) {
     }
   }, [phase, escapeCount, playMusic]);
 
+  const yesButton = (
+    <motion.button
+      ref={yesRef}
+      type="button"
+      onClick={onYes}
+      disabled={phase !== 'question' || challenge.phase === 'final'}
+      className={`btn-glow h-14 w-[min(36vw,144px)] !p-0 text-lg disabled:cursor-default ${stationary ? '' : 'absolute left-0 top-0 z-20'}`}
+      initial={false}
+      animate={{ x: stationary ? 0 : yesPos?.x, y: stationary ? 0 : yesPos?.y, opacity: phase === 'no' ? 0.4 : 1 }}
+      transition={
+        reduced
+          ? { duration: 0 }
+          : challenge.attempts === escapeCount
+            ? { type: 'spring', stiffness: 70, damping: 8, mass: 0.85 }
+            : { type: 'spring', stiffness: 170, damping: 16 }
+      }
+      aria-label={`${forever.yesLabel} ${challenge.attempts ? `(${challenge.attempts} of ${escapeCount}, try again)` : ''}`}
+    >
+      <motion.span
+        key={bounce}
+        className="flex h-full w-full items-center justify-center"
+        animate={bounce && !reduced ? { scale: [1, 1.35, 0.82, 1.16, 0.96, 1], rotate: [0, -12, 10, -6, 3, 0], y: [0, -16, 0, -8, 0] } : {}}
+        transition={{ duration: 0.9, ease: 'easeOut' }}
+      >
+        {forever.yesLabel}
+      </motion.span>
+    </motion.button>
+  );
+
   return (
     <div ref={arenaRef} className="absolute inset-0 overflow-hidden">
       <AnimatePresence mode="wait">
         {phase === 'intro' && (
-          <motion.div key="intro" className="scene" exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+          <motion.div key="intro" className="scene" exit={{ opacity: 0 }} transition={{ duration: .2 }}>
             <SequencedText
               lines={forever.introLines}
+              continueLabel="See the question"
               mode="replace"
               startDelay={900}
               interval={2100}
@@ -214,10 +248,10 @@ export function ForeverChallenge({ onComplete }: Props) {
       {(phase === 'question' || phase === 'no') && (
         <motion.div
           key="question"
-          className="scene !justify-start gap-5 !pt-[max(env(safe-area-inset-top),3.5rem)]"
-          initial={{ opacity: 0, scale: 1.15 }}
+          className="scene forever-question gap-4" inert={phase === 'no'}
+          initial={{ opacity: 0 }}
           animate={{ opacity: 1, scale: 1, filter: phase === 'no' ? 'grayscale(0.7) blur(2px)' : 'grayscale(0) blur(0px)' }}
-          transition={{ duration: phase === 'no' ? 0.2 : 1.4, ease: 'easeOut' }}
+          transition={{ duration: .24, ease: 'easeOut' }}
         >
           <div ref={questionRef} className="flex flex-col items-center gap-3">
             <motion.div
@@ -237,7 +271,7 @@ export function ForeverChallenge({ onComplete }: Props) {
             </motion.div>
             <h2 className="max-w-xl font-serif text-[1.65rem] font-semibold leading-snug text-ivory sm:text-4xl">“{forever.question}”</h2>
             <p className="max-w-md text-sm italic text-ivory/60">{forever.subtitle}</p>
-            <div className="flex min-h-12 items-center px-4 text-center" aria-live="polite">
+            <div className="flex min-h-16 items-center px-4 text-center" aria-live="polite">
               <AnimatePresence mode="wait">
                 {message && (
                   <motion.p
@@ -254,13 +288,18 @@ export function ForeverChallenge({ onComplete }: Props) {
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-6">
-            <div ref={slotRef} className="h-14 w-36" aria-hidden="true" />
+          <p className="min-h-5 text-sm text-gold" role="status">
+            {challenge.attempts > 0 && (
+              challenge.phase === 'final' ? 'One last question…' : `Tap YES again · ${challenge.attempts} of ${escapeCount}`
+            )}
+          </p>
+          <div className="flex items-center justify-center gap-3">
+            <div ref={slotRef} className="h-14 w-[min(36vw,144px)]">{stationary && yesButton}</div>
             <motion.button
               ref={noRef}
               type="button"
               onClick={onNo}
-              className="h-14 w-36 rounded-full border border-ivory/25 bg-ivory/5 text-lg font-medium text-ivory/90 backdrop-blur"
+              className="h-14 w-[min(36vw,144px)] rounded-full border border-ivory/25 bg-ivory/5 text-lg font-medium text-ivory/90 backdrop-blur"
               whileTap={{ scale: 0.95 }}
             >
               {forever.noLabel}
@@ -269,34 +308,7 @@ export function ForeverChallenge({ onComplete }: Props) {
         </motion.div>
       )}
 
-      {(phase === 'question' || phase === 'no') && yesPos && (
-        <motion.button
-          ref={yesRef}
-          type="button"
-          onClick={onYes}
-          disabled={challenge.phase === 'final'}
-          className="btn-glow absolute left-0 top-0 z-20 h-14 w-36 !p-0 text-lg disabled:cursor-default"
-          initial={false}
-          animate={{ x: yesPos.x, y: yesPos.y, opacity: phase === 'no' ? 0.4 : 1 }}
-          transition={
-            reduced
-              ? { duration: 0 }
-              : challenge.attempts === escapeCount
-                ? { type: 'spring', stiffness: 70, damping: 8, mass: 0.85 }
-                : { type: 'spring', stiffness: 170, damping: 16 }
-          }
-          aria-label={`${forever.yesLabel.replace(/[^\w\s]/g, '').trim()}${challenge.attempts ? ` (it ran away ${challenge.attempts} time${challenge.attempts > 1 ? 's' : ''}, try again)` : ''}`}
-        >
-          <motion.span
-            key={bounce}
-            className="flex h-full w-full items-center justify-center"
-            animate={bounce && !reduced ? { scale: [1, 1.35, 0.82, 1.16, 0.96, 1], rotate: [0, -12, 10, -6, 3, 0], y: [0, -16, 0, -8, 0] } : {}}
-            transition={{ duration: 0.9, ease: 'easeOut' }}
-          >
-            {forever.yesLabel}
-          </motion.span>
-        </motion.button>
-      )}
+      {(phase === 'question' || phase === 'no') && !stationary && yesPos && yesButton}
 
       {trail && !reduced && <SparkleTrail key={trail.id} from={trail.from} to={trail.to} />}
 
@@ -324,6 +336,7 @@ export function ForeverChallenge({ onComplete }: Props) {
           <motion.div key="transition" className="scene z-30 bg-midnight/80" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.5 }}>
             <SequencedText
               lines={forever.transitionLines}
+              continueLabel="Continue"
               startDelay={900}
               interval={2400}
               hold={1800}
@@ -374,22 +387,22 @@ function SparkleTrail({ from, to }: { from: { x: number; y: number }; to: { x: n
 function NoReaction({ message, onTryAgain, onContinue }: { message: string; onTryAgain: () => void; onContinue: () => void }) {
   const { forever } = personalization;
   const [mood, setMood] = useState<CupidMood>('shocked');
-  const [ready, setReady] = useState(false);
   const { after } = useTimers();
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    const box = dialog.current!;
+    box.showModal();
     after(1100, () => setMood('cry'));
-    after(1500, () => setReady(true));
+    return () => box.close();
   }, [after]);
   return (
+    <dialog ref={dialog} onCancel={onTryAgain} aria-label="Cupid's reaction" className="reaction-dialog">
     <motion.div
-      className="scene z-30 gap-5 bg-midnight/70"
+      className="scene gap-5"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ delay: 0.45, duration: 0.3 }}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Cupid's reaction"
+      transition={{ duration: 0.2 }}
     >
       <motion.svg
         viewBox="0 0 100 160"
@@ -408,11 +421,10 @@ function NoReaction({ message, onTryAgain, onContinue }: { message: string; onTr
         className="max-w-sm font-display text-2xl font-bold leading-snug text-glow-gold"
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.7, type: 'spring', stiffness: 220, damping: 12 }}
+        transition={{ delay: .1, type: 'spring', stiffness: 220, damping: 12 }}
       >
         {message}
       </motion.p>
-      {ready && (
         <motion.div className="flex flex-col items-center gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <button type="button" className="btn-glow" onClick={onTryAgain} autoFocus>
             {forever.tryAgainLabel}
@@ -421,8 +433,8 @@ function NoReaction({ message, onTryAgain, onContinue }: { message: string; onTr
             {forever.skipToCelebrationLabel} →
           </button>
         </motion.div>
-      )}
     </motion.div>
+    </dialog>
   );
 }
 
@@ -465,14 +477,14 @@ function FinalQuestion({ onYes, onContinueWithout }: { onYes: () => void; onCont
                 className="btn-glow !min-h-16 !px-8 text-lg font-semibold sm:text-xl"
                 style={{ border: '2px solid #FFD700', boxShadow: '0 0 30px rgba(255,77,136,0.7), 0 0 60px rgba(255,215,0,0.45)' }}
                 initial={{ scale: 0.6, opacity: 0 }}
-                animate={{ scale: [1, 1.06, 1], opacity: 1 }}
-                transition={{ scale: { duration: 1.6, repeat: Infinity }, opacity: { duration: 0.6 } }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: .28 }}
                 autoFocus
               >
                 {forever.finalYesLabel}
               </motion.button>
             </div>
-            <button type="button" className="text-xs text-ivory/45 underline underline-offset-4" onClick={onContinueWithout}>
+            <button type="button" className="text-sm text-ivory/85 underline underline-offset-4" onClick={onContinueWithout}>
               {forever.continueWithoutLabel}
             </button>
           </>

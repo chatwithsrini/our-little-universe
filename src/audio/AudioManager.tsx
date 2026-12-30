@@ -34,7 +34,7 @@ function readPrefs(): { volume: number; muted: boolean; musicEnabled: boolean } 
 }
 
 export function AudioManager({ children }: { children: ReactNode }) {
-  const initial = useRef(readPrefs()).current;
+  const [initial] = useState(readPrefs);
   const engineRef = useRef<AudioEngine | null>(null);
   if (!engineRef.current) {
     engineRef.current = new AudioEngine(personalization.audio, initial.volume);
@@ -42,6 +42,8 @@ export function AudioManager({ children }: { children: ReactNode }) {
     engineRef.current.setMusicEnabled(initial.musicEnabled);
   }
   const engine = engineRef.current;
+
+  useEffect(() => () => engine.dispose(), [engine]);
 
   const [unlocked, setUnlocked] = useState(false);
   const [volume, setVolumeState] = useState(initial.volume);

@@ -7,46 +7,42 @@ import { GlowButton } from '../components/common/GlowButton';
 import { SequencedText } from '../components/common/SequencedText';
 import { RomanticMoviePlayer } from '../components/RomanticMoviePlayer';
 import { personalization } from '../config/personalization';
+import { useReducedMotion } from '../hooks/useMotionPrefs';
 import { useTimers } from '../hooks/useTimers';
 
 interface Props {
   onComplete: () => void;
 }
 
-type Phase = 'entrance' | 'countdown' | 'movie' | 'dark' | 'after';
+type Phase = 'entrance' | 'countdown' | 'movie' | 'after';
 
 /** The private premiere: entrance lines → 3·2·1 → the video. */
 export function CinemaEntrance({ onComplete }: Props) {
+  const reduced = useReducedMotion();
   const { cinema } = personalization;
   const [phase, setPhase] = useState<Phase>('entrance');
   const [entranceDone, setEntranceDone] = useState(false);
-  const beginRef = useRef<HTMLDivElement>(null);
   const { pauseForVideo, resumeAfterVideo, sfx } = useAudio();
-  const { after } = useTimers();
   const videoMode = useRef(false);
   useSceneMusic('cinema');
 
   useEffect(() => () => resumeAfterVideo(), [resumeAfterVideo]);
-
-  useEffect(() => {
-    if (entranceDone) after(500, () => beginRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
-  }, [entranceDone, after]);
 
   const dimmed = phase !== 'entrance';
   const goMovie = useCallback(() => setPhase('movie'), []);
 
   const onMovieEnded = useCallback(() => {
     if (videoMode.current) resumeAfterVideo();
-    setPhase('dark');
-    after(2000, () => setPhase('after'));
-  }, [after, resumeAfterVideo]);
+    setPhase('after');
+  }, [resumeAfterVideo]);
 
   const onVideoMode = useCallback(
     (playing: boolean) => {
       videoMode.current = playing;
       if (playing) pauseForVideo();
+      else resumeAfterVideo();
     },
-    [pauseForVideo],
+    [pauseForVideo, resumeAfterVideo],
   );
 
   return (
@@ -95,7 +91,7 @@ export function CinemaEntrance({ onComplete }: Props) {
         />
       ))}
 
-      {phase !== 'movie' && phase !== 'dark' && (
+      {phase !== 'movie' && (
         <div className="pointer-events-none absolute inset-x-0 bottom-[2%] mx-auto h-20 w-48 opacity-90" aria-hidden="true">
           <CinemaCoupleSilhouette />
         </div>
@@ -104,8 +100,8 @@ export function CinemaEntrance({ onComplete }: Props) {
       {/* Entrance: the ticket and the premiere lines */}
       <AnimatePresence>
         {phase === 'entrance' && (
-          <motion.div key="entrance" className="scene scene-scroll" exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.6 }}>
-            <div className="my-auto flex flex-col items-center gap-5 pb-24">
+          <motion.div key="entrance" className="scene cinema-entry" exit={{ opacity: 0, y: -20 }} transition={{ duration: .22 }}>
+            <div className="my-auto flex flex-col items-center gap-5">
               <motion.div initial={{ opacity: 0, y: 24, rotateX: 25 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1.1, ease: 'easeOut' }}>
                 <CinemaTicket compact />
               </motion.div>
@@ -118,12 +114,12 @@ export function CinemaEntrance({ onComplete }: Props) {
                 }
                 onDone={() => setEntranceDone(true)}
               />
-              <div ref={beginRef} className="flex min-h-14 items-center">
+              <div className="flex min-h-14 items-center">
                 {entranceDone && (
                   <GlowButton
                     onClick={() => {
                       sfx('whoosh');
-                      setPhase('countdown');
+                      setPhase(reduced ? 'movie' : 'countdown');
                     }}
                   >
                     🍿 {cinema.takeSeatButton}
@@ -137,11 +133,11 @@ export function CinemaEntrance({ onComplete }: Props) {
 
       {/* Portrait screen */}
       {phase !== 'entrance' && (
-        <div className="absolute inset-x-0 flex justify-center" style={{ top: 'max(env(safe-area-inset-top), 3rem)' }}>
+        <div className="absolute inset-x-0 flex justify-center" style={{ top: 'min(4vh,36px)' }}>
           <motion.div
-            className="relative rounded-[18px] p-[5px]"
+            className="reel-frame relative rounded-[18px] p-[5px]"
             style={{
-              height: 'min(74svh, 860px, calc(92vw * 16 / 9))',
+              height: 'min(calc(100dvh - var(--bar) - 62px), 860px, calc(92vw * 16 / 9))',
               aspectRatio: '9 / 16',
               background: 'linear-gradient(160deg, #fff2a8, #c99700 30%, #FFD700 55%, #8a6400 80%, #fff2a8)',
             }}
@@ -180,7 +176,7 @@ export function CinemaEntrance({ onComplete }: Props) {
             className="scene z-10 gap-8 bg-midnight/90"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1.4 }}
+            transition={{ duration: .3 }}
           >
             <GlowButton onClick={onComplete}>{cinema.button} ✦</GlowButton>
             <button type="button" className="btn-ghost text-xs" onClick={() => setPhase('movie')}>

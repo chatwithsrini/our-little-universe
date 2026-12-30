@@ -67,7 +67,8 @@ export function SecretPinScreen({ onComplete }: Props) {
     (key: (typeof KEYS)[number]) => {
       if (unlocked || busy.current) return;
       if (key === 'hint') {
-        setShowHint(true);
+        setMessage(null);
+        setShowHint(value => Boolean(message) || !value);
         sfx('sparkle');
         return;
       }
@@ -78,6 +79,7 @@ export function SecretPinScreen({ onComplete }: Props) {
         return;
       }
       if (entryRef.current.length >= 4) return;
+      setMessage(null);
       sfx('keypad');
       const next = entryRef.current + key;
       entryRef.current = next;
@@ -87,11 +89,12 @@ export function SecretPinScreen({ onComplete }: Props) {
         after(220, () => submit(next));
       }
     },
-    [unlocked, sfx, submit, after],
+    [unlocked, sfx, submit, after, message],
   );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return;
       if (/^\d$/.test(e.key)) press(e.key as (typeof KEYS)[number]);
       else if (e.key === 'Backspace') press('del');
     };
@@ -103,8 +106,8 @@ export function SecretPinScreen({ onComplete }: Props) {
   const date = now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <div className="scene scene-scroll gap-[min(1.25rem,2svh)] !pt-[max(env(safe-area-inset-top),2.75rem)]">
-      <div className="mt-2 flex flex-col items-center">
+    <div className="scene pin-screen gap-[min(1rem,1.6svh)]">
+      <div className="pin-clock flex flex-col items-center">
         <p className="font-sans text-[min(3.75rem,8svh)] leading-none font-extralight tracking-tight text-ivory" aria-label={`Time ${time}`}>
           {time}
         </p>
@@ -112,7 +115,7 @@ export function SecretPinScreen({ onComplete }: Props) {
       </div>
 
       <motion.div
-        className="relative flex h-[min(4rem,8svh)] w-[min(4rem,8svh)] items-center justify-center rounded-full gold-border"
+        className="pin-lock relative flex h-[min(4rem,8svh)] w-[min(4rem,8svh)] items-center justify-center rounded-full gold-border"
         animate={unlocked ? { scale: [1, 1.25, 1], rotate: [0, -10, 0] } : { y: [0, -3, 0] }}
         transition={unlocked ? { duration: 0.8 } : { duration: 2.4, repeat: Infinity }}
         style={{ background: 'radial-gradient(circle, rgba(255,215,0,0.18), rgba(25,11,48,0.6))' }}
@@ -135,6 +138,7 @@ export function SecretPinScreen({ onComplete }: Props) {
           <motion.div key="success" className="flex min-h-[9rem] flex-col items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <SequencedText
               lines={pin.successLines}
+              continueLabel="Continue"
               interval={1700}
               hold={1800}
               lineClassName={(i) =>
@@ -153,7 +157,7 @@ export function SecretPinScreen({ onComplete }: Props) {
                 className={i === 2 ? 'mt-1 text-sm uppercase tracking-[0.25em] text-gold/90' : 'font-serif text-lg italic text-ivory/85'}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 + i * 0.7 }}
+                transition={{ delay: i * .12 }}
               >
                 {line}
               </motion.p>
@@ -180,12 +184,13 @@ export function SecretPinScreen({ onComplete }: Props) {
         })}
       </div>
 
-      <div className="flex h-[min(3rem,6svh)] items-center px-6">
+      <div className="pin-feedback flex min-h-10 items-center px-2">
         <AnimatePresence mode="wait">
+          {!message && showHint && !unlocked && <p role="status" className="text-sm text-gold">{pin.hint}</p>}
           {message && !unlocked && (
             <motion.p
               key={message + fails}
-              className="font-serif text-lg italic text-love"
+              className="text-base text-rose-200"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
@@ -206,7 +211,7 @@ export function SecretPinScreen({ onComplete }: Props) {
                   key={key}
                   type="button"
                   onClick={() => press('hint')}
-                  aria-label="Show hint"
+                  aria-label={showHint ? "Hide hint" : "Show hint"} aria-pressed={showHint}
                   className="flex h-[min(4.4rem,8.6svh)] w-[min(4.4rem,8.6svh)] items-center justify-center rounded-full text-gold/80"
                   animate={fails >= 2 && !showHint ? { scale: [1, 1.15, 1] } : {}}
                   transition={{ duration: 1.2, repeat: Infinity }}
@@ -243,23 +248,10 @@ export function SecretPinScreen({ onComplete }: Props) {
         </motion.div>
       )}
 
-      <AnimatePresence>
-        {showHint && !unlocked && (
-          <motion.p
-            className="glass max-w-xs rounded-2xl px-4 py-3 font-serif text-base italic text-ivory/90"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-          >
-            💡 {pin.hint}
-          </motion.p>
-        )}
-      </AnimatePresence>
-
       {fails >= 4 && !unlocked && personalization.gameplay.allowSkip && (
         <motion.button
           type="button"
-          className="mb-4 text-xs text-ivory/50 underline underline-offset-4"
+          className="mb-4 text-sm text-ivory/85 underline underline-offset-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           onClick={() => {

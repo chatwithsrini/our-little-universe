@@ -3,6 +3,7 @@ import { Mic, MicOff, Wind } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAudio } from '../audio/AudioManager';
 import { personalization } from '../config/personalization';
+import { useTimers } from '../hooks/useTimers';
 import { HEART_SVG_PATH } from '../lib/heart';
 
 interface Props {
@@ -24,6 +25,10 @@ export function InteractiveBirthdayCake({ onBlownOut }: Props) {
   const { sfx } = useAudio();
   const micRef = useRef<{ stream: MediaStream; ctx: AudioContext; raf: number; timeout: number } | null>(null);
   const finished = useRef(false);
+  const mounted = useRef(false);
+  const micPending = useRef(false);
+  const { after } = useTimers();
+  const [blowing, setBlowing] = useState(false);
 
   const stopMic = useCallback(() => {
     const m = micRef.current;
@@ -35,7 +40,10 @@ export function InteractiveBirthdayCake({ onBlownOut }: Props) {
     micRef.current = null;
   }, []);
 
-  useEffect(() => stopMic, [stopMic]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; stopMic(); };
+  }, [stopMic]);
 
   const extinguish = useCallback(
     (howMany: number) => {
@@ -60,25 +68,28 @@ export function InteractiveBirthdayCake({ onBlownOut }: Props) {
       finished.current = true;
       stopMic();
       setMic('off');
-      window.setTimeout(onBlownOut, 900);
+      after(650, onBlownOut);
     }
-  }, [lit, onBlownOut, stopMic]);
+  }, [lit, onBlownOut, stopMic, after]);
 
   const startMic = async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
       setMic('unsupported');
       return;
     }
+    micPending.current = true;
     setMic('requesting');
+    let stream: MediaStream | undefined;
+    let ctx: AudioContext | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
-      if (finished.current) {
+      if (finished.current || !mounted.current || !micPending.current) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
-      const ctx = new AudioContext();
+      ctx = new AudioContext();
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
@@ -111,7 +122,9 @@ export function InteractiveBirthdayCake({ onBlownOut }: Props) {
       micRef.current = { stream, ctx, raf: requestAnimationFrame(loop), timeout };
       setMic('listening');
     } catch {
-      setMic('denied');
+      stream?.getTracks().forEach(track => track.stop());
+      void ctx?.close();
+      if (mounted.current && micPending.current) setMic('denied');
     }
   };
 
@@ -119,8 +132,8 @@ export function InteractiveBirthdayCake({ onBlownOut }: Props) {
   const candleXs = Array.from({ length: count }, (_, i) => 100 + (i - (count - 1) / 2) * (count > 6 ? 17 : 22));
 
   return (
-    <div className="flex flex-col items-center gap-5">
-      <svg viewBox="0 0 200 210" className="w-[min(74vw,330px)]" role="img" aria-label={allOut ? 'Birthday cake with candles blown out' : 'Birthday cake with lit candles'} style={{ overflow: 'visible' }}>
+    <div className="story-cake flex flex-col items-center gap-5">
+      <svg viewBox="0 0 200 210" className="w-[min(74vw,36svh,330px)]" role="img" aria-label={allOut ? 'Birthday cake with candles blown out' : 'Birthday cake with lit candles'} style={{ overflow: 'visible' }}>
         <defs>
           <linearGradient id="cake-frost" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#ffd1e1" />
@@ -210,18 +223,23 @@ export function InteractiveBirthdayCake({ onBlownOut }: Props) {
           <button
             type="button"
             className="btn-glow !px-6"
+            disabled={blowing}
             onClick={() => {
-              for (let i = 0; i < count; i++) window.setTimeout(() => extinguish(1), i * 140);
+              micPending.current = false;
+              setBlowing(true);
+              stopMic();
+              setMic('off');
+              for (let i = 0; i < count; i++) after(i * 120, () => extinguish(1));
             }}
           >
-            <Wind size={18} aria-hidden="true" /> Blow the Candles
+            <Wind size={18} aria-hidden="true" /> Blow out the candles
           </button>
           {gameplay.enableMicrophone && mic !== 'unsupported' && (
             <button
               type="button"
               className="btn-ghost"
               onClick={() => (mic === 'listening' ? (stopMic(), setMic('off')) : void startMic())}
-              disabled={mic === 'requesting'}
+              disabled={blowing || mic === 'requesting'}
             >
               {mic === 'listening' ? <MicOff size={16} /> : <Mic size={16} />}
               {mic === 'listening' ? 'Stop listening' : mic === 'requesting' ? 'Asking…' : 'Blow into the mic'}
@@ -229,9 +247,9 @@ export function InteractiveBirthdayCake({ onBlownOut }: Props) {
           )}
         </div>
       )}
-      <div className="h-6 text-center text-xs text-ivory/60" aria-live="polite">
+      <div className="min-h-6 text-center text-sm text-ivory/80" aria-live="polite">
         {mic === 'listening' && '🎤 Listening… blow gently at your screen (nothing is recorded)'}
-        {mic === 'denied' && 'No worries — just tap “Blow the Candles” 💨'}
+        {mic === 'denied' && 'No worries — just tap “Blow out the candles” 💨'}
       </div>
     </div>
   );

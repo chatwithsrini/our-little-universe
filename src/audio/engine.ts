@@ -88,6 +88,16 @@ export class AudioEngine {
     }
   }
 
+  dispose() {
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.requestId++;
+    this.current?.stop();
+    this.current = this.desired = null;
+    this.buffers.clear();
+    if (this.ctx) void this.ctx.close();
+    this.ctx = this.master = this.musicBus = this.sfxBus = null;
+  }
+
   private onVisibility = () => {
     if (!this.ctx) return;
     if (document.hidden) void this.ctx.suspend();
@@ -158,7 +168,8 @@ export class AudioEngine {
 
   stopMusic() {
     this.requestId++;
-    this.crossfadeTo(null);
+    this.desired = null;
+    if (this.ctx) this.crossfadeTo(null);
   }
 
   private crossfadeTo(next: ActiveTrack | null) {

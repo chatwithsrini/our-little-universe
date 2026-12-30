@@ -125,6 +125,11 @@ export function ParticleBackground({
     let last = performance.now();
 
     const draw = (now: number) => {
+      // Ambient stars can run at 30 fps independently of the interactive canvas.
+      if (!reduced && now - last < 31) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
       const dt = Math.min(50, now - last) / 16.67;
       last = now;
       const k = optsRef.current.intensity;

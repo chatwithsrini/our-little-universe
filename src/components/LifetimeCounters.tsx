@@ -22,7 +22,7 @@ export function LifetimeCounters() {
   }, []);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced) { setProgress(1); return; }
     let raf = 0;
     const duration = 2800;
     const tick = (t: number) => {
@@ -37,7 +37,7 @@ export function LifetimeCounters() {
   const life = computeLifetime(birth, now);
 
   return (
-    <div className="grid w-full max-w-xl grid-cols-2 gap-3 sm:grid-cols-3">
+    <div className="lifetime grid w-full max-w-xl grid-cols-2 gap-3 sm:grid-cols-3">
       {ORDER.map((key, i) => (
         <motion.div
           key={key}
@@ -46,10 +46,10 @@ export function LifetimeCounters() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 * i, duration: 0.6 }}
         >
-          <span className="font-display text-xl font-bold tabular-nums text-glow-gold sm:text-2xl">
+          <span className="font-sans text-xl font-bold tabular-nums text-glow-gold sm:text-2xl">
             {fmt.format(Math.floor(life[key] * progress))}
           </span>
-          <span className="mt-1 font-serif text-[0.95rem] leading-tight text-ivory/75">{birthday.counterLabels[key]}</span>
+          <span className="mt-1 text-sm leading-tight text-ivory/75">{birthday.counterLabels[key]}</span>
         </motion.div>
       ))}
     </div>

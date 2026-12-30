@@ -48,8 +48,6 @@ export function Fireworks({
   const ref = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const { sfx } = useAudio();
-  const activeRef = useRef(active);
-  activeRef.current = active;
   const sfxRef = useRef(sfx);
   sfxRef.current = sfx;
 
@@ -111,7 +109,7 @@ export function Fireworks({
     const loop = (now: number) => {
       const dt = Math.min(48, now - last) / 16.67;
       last = now;
-      if (activeRef.current) {
+      if (active) {
         acc += (rate / 60) * dt;
         if (acc >= 1) {
           acc = 0;
@@ -167,8 +165,8 @@ export function Fireworks({
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
     };
-  }, [rate, heartShaped, gentle, sound, reduced, colors]);
+  }, [active, rate, heartShaped, gentle, sound, reduced, colors]);
 
-  if (reduced) return null;
+  if (reduced || !active) return null;
   return <canvas ref={ref} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />;
 }

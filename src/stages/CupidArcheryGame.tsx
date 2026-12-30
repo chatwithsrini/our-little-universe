@@ -51,7 +51,7 @@ export function CupidArcheryGame({ onComplete }: Props) {
     <div className="absolute inset-0">
       <AnimatePresence mode="wait">
         {phase === 'intro' && (
-          <motion.div key="intro" className="scene" exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+          <motion.div key="intro" className="scene" exit={{ opacity: 0 }} transition={{ duration: .2 }}>
             <SequencedText
               lines={cupid.openingLines}
               mode="replace"
@@ -61,8 +61,8 @@ export function CupidArcheryGame({ onComplete }: Props) {
               lineClassName="font-serif text-3xl italic text-ivory/90 sm:text-4xl px-4"
               onDone={() => setPhase('title')}
             />
-            <div className="absolute bottom-8 right-6 sm:bottom-10">
-              <SkipButton onSkip={() => setPhase('play')} delay={2} label="Skip intro" />
+            <div className="mt-2">
+              <SkipButton onSkip={() => setPhase('play')} label="Skip intro" />
             </div>
           </motion.div>
         )}
@@ -88,7 +88,7 @@ export function CupidArcheryGame({ onComplete }: Props) {
 function TitleReveal({ onDone }: { onDone: () => void }) {
   const { after } = useTimers();
   useEffect(() => {
-    after(3200, onDone);
+    after(1500, onDone);
   }, [after, onDone]);
   return (
     <motion.div className="scene" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }}>
@@ -96,7 +96,7 @@ function TitleReveal({ onDone }: { onDone: () => void }) {
         className="text-gold-gradient font-display text-4xl font-bold leading-tight tracking-wider sm:text-6xl"
         initial={{ scale: 0.85, opacity: 0, filter: 'blur(12px)', letterSpacing: '0.3em' }}
         animate={{ scale: 1, opacity: 1, filter: 'blur(0px)', letterSpacing: '0.08em' }}
-        transition={{ duration: 2, ease: 'easeOut' }}
+        transition={{ duration: .6, ease: 'easeOut' }}
       >
         {personalization.cupid.title}
       </motion.h1>
@@ -561,6 +561,7 @@ function ArcheryPlay({ onHit }: { onHit: () => void }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if (e.key === ' ' || e.key === 'Enter') {
         if ((e.target as HTMLElement)?.tagName === 'BUTTON') return;
         e.preventDefault();
@@ -610,7 +611,7 @@ function ArcheryPlay({ onHit }: { onHit: () => void }) {
 
       <div
         className="pointer-events-none absolute inset-x-0 flex flex-col items-center px-6 text-center"
-        style={{ top: 'max(env(safe-area-inset-top), 2.6rem)' }}
+        style={{ top: 'min(3svh, 24px)' }}
       >
         <AnimatePresence mode="wait">
           {message ? (
@@ -634,7 +635,7 @@ function ArcheryPlay({ onHit }: { onHit: () => void }) {
       </div>
 
       <div
-        className="absolute inset-x-0 flex flex-wrap items-center justify-center gap-3 px-16"
+        className="absolute inset-x-0 flex flex-wrap items-center justify-center gap-3 px-2"
         style={{ bottom: 'max(env(safe-area-inset-bottom), 1rem)' }}
       >
         <motion.button
@@ -645,9 +646,9 @@ function ArcheryPlay({ onHit }: { onHit: () => void }) {
           transition={{ duration: 1.4, repeat: Infinity }}
         >
           <Sparkles size={14} aria-hidden="true" />
-          {misses >= 3 ? 'Need help? Use Cupid’s magic aim' : 'Magic aim'}
+          {misses >= 3 ? 'Use magic aim' : 'Magic aim'}
         </motion.button>
-        <SkipButton onSkip={onHit} delay={4} />
+        <SkipButton onSkip={onHit} />
       </div>
     </motion.div>
   );

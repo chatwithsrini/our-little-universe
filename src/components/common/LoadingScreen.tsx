@@ -1,110 +1,59 @@
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useAudio } from '../../audio/AudioManager';
 import { personalization } from '../../config/personalization';
-import { HEART_SVG_PATH } from '../../lib/heart';
+import { STAGES, useStage } from '../../state/StageManager';
+import { chapterNames } from './ProgressStars';
 
-interface Props {
-  resume: boolean;
-  onBegin: () => void;
-  preload: () => Promise<unknown>;
+/** A star chart, drawn in the same coordinate space at every screen size. */
+function Moon() {
+  return (
+    <svg className="story-moon" viewBox="0 0 360 190" aria-hidden="true">
+      <defs>
+        <linearGradient id="moonlight" x2=".5" y2="1">
+          <stop stopColor="#fffcee"/><stop offset=".53" stopColor="#ffdf9d"/><stop offset="1" stopColor="#f0a27a"/>
+        </linearGradient>
+        <path id="glint" d="M0-13Q1-1 9 0Q1 1 0 13Q-1 1-9 0Q-1-1 0-13Z" fill="#fff3c6"/>
+      </defs>
+      <g stroke="#ffcf96" strokeWidth=".7" fill="none">
+        <circle cx="180" cy="95" r="89" opacity=".28" strokeDasharray="1 5"/>
+        <circle cx="180" cy="95" r="76" opacity=".24"/>
+        <ellipse cx="180" cy="95" rx="157" ry="43" transform="rotate(-16 180 95)" opacity=".58"/>
+        <path d="M17 74L56 61L77 92M272 101L299 133L345 122" opacity=".5"/>
+      </g>
+      <path d="M204 38A62 62 0 1 0 241 111A52 52 0 0 1 204 38" fill="url(#moonlight)"/>
+      <g fill="#ffda99">{[[17,74],[56,61],[77,92],[272,101],[299,133],[345,122],[114,56],[160,171],[259,58]].map(([cx,cy]) =>
+        <circle key={cx} cx={cx} cy={cy} r="2"/>)}</g>
+      <use href="#glint" x="195" y="83"/>
+      <use href="#glint" x="323" y="45"/>
+      <use href="#glint" x="44" y="145"/>
+      <use href="#glint" transform="translate(224 64) scale(.52)"/>
+      <use href="#glint" transform="translate(105 56) scale(.6)"/>
+      <use href="#glint" transform="translate(277 147) scale(.6)"/>
+    </svg>
+  );
 }
 
-/** "Preparing a little magic for you..." — also the first user gesture for audio. */
-export function LoadingScreen({ resume, onBegin, preload }: Props) {
-  const [ready, setReady] = useState(false);
-  const { loading } = personalization;
-
-  useEffect(() => {
-    let alive = true;
-    const minimum = new Promise((r) => setTimeout(r, 2200));
-    const timeout = new Promise((r) => setTimeout(r, 6000));
-    void Promise.race([Promise.all([minimum, preload()]), timeout]).then(() => alive && setReady(true));
-    return () => {
-      alive = false;
-    };
-  }, [preload]);
-
+export function LoadingScreen({ onBegin }: { onBegin: () => void }) {
+  const { stage, stageIndex, hasProgress } = useStage();
+  const { muted, toggleMute, volume, setVolume } = useAudio();
+  const { loading, person } = personalization;
   return (
-    <motion.div
-      className="scene z-[70] bg-midnight"
-      exit={{ opacity: 0 }}
-      transition={{ duration: 1.2 }}
-      onClick={() => ready && onBegin()}
-    >
-      <div className="relative flex h-40 w-40 items-center justify-center">
-        <motion.div
-          className="absolute inset-0"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-          aria-hidden="true"
-        >
-          {Array.from({ length: 8 }, (_, i) => (
-            <span
-              key={i}
-              className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-gold"
-              style={{
-                transform: `rotate(${i * 45}deg) translate(72px) `,
-                boxShadow: '0 0 10px #FFD700',
-                opacity: 0.4 + (i % 3) * 0.2,
-              }}
-            />
-          ))}
-        </motion.div>
-        <motion.svg
-          viewBox="0 0 100 100"
-          className="h-20 w-20"
-          animate={{ scale: [1, 1.12, 1, 1.08, 1] }}
-          transition={{ duration: 1.6, repeat: Infinity }}
-          style={{ filter: 'drop-shadow(0 0 18px rgba(255,77,136,0.8))' }}
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="load-heart" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#ff8fb4" />
-              <stop offset="100%" stopColor="#FF4D88" />
-            </linearGradient>
-          </defs>
-          <path d={HEART_SVG_PATH} fill="url(#load-heart)" />
-        </motion.svg>
-      </div>
-
-      <motion.p
-        className="mt-8 font-serif text-xl italic text-ivory/80"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.3, duration: 1.2 }}
-      >
-        {loading.line}
-      </motion.p>
-
-      <div className="mt-10 h-14">
-        {ready && (
-          <motion.button
-            type="button"
-            className="btn-glow"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onBegin();
-            }}
-            autoFocus
-          >
-            {resume ? loading.resumeButton : loading.beginButton} ✦
-          </motion.button>
-        )}
-      </div>
-      {ready && (
-        <motion.p
-          className="mt-6 text-xs tracking-wide text-ivory/40"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-        >
-          Best with sound on 🎧
-        </motion.p>
-      )}
+    <motion.div className="scene story-cover z-[70]" exit={{ opacity: 0 }} transition={{ duration: .22 }}>
+      <Moon/>
+      <p className="dedication">For {person.lovedOneFullName}</p>
+      <h1>Our Little<br/><em>Universe</em></h1>
+      <p className="story-subtitle">{hasProgress
+        ? `Chapter ${stageIndex + 1} of ${STAGES.length} · ${chapterNames[stage]}`
+        : loading.line}</p>
+      <button type="button" className="btn-glow" onClick={onBegin}>
+        {hasProgress ? loading.resumeButton : loading.beginButton}<ArrowRight size={19}/>
+      </button>
+      <button type="button" className="cover-sound" aria-pressed={!muted && volume > 0}
+        onClick={() => volume ? toggleMute() : setVolume(.5)}>
+        {muted || !volume ? <VolumeX size={17}/> : <Volume2 size={17}/>}
+        Sound {muted || !volume ? 'off' : 'on'}
+      </button>
     </motion.div>
   );
 }

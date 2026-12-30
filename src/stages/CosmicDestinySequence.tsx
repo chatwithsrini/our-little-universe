@@ -139,8 +139,8 @@ function CinematicCosmic({ onComplete }: Props) {
     };
 
     const resize = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = canvas.parentElement?.clientWidth ?? window.innerWidth;
+      h = canvas.parentElement?.clientHeight ?? window.innerHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = `${w}px`;
@@ -600,8 +600,8 @@ function CinematicCosmic({ onComplete }: Props) {
       </AnimatePresence>
 
       {!interactive && warpRef.current === null && (
-        <div className="absolute right-4" style={{ top: 'max(env(safe-area-inset-top), 2.6rem)' }}>
-          <SkipButton onSkip={skip} delay={2} />
+        <div className="absolute right-4" style={{ top: '12px' }}>
+          <SkipButton onSkip={skip} />
         </div>
       )}
 

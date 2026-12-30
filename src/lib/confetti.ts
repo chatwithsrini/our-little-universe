@@ -32,6 +32,7 @@ export function heartConfetti(opts: { x?: number; y?: number; count?: number; sp
 }
 
 export function celebrationConfetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const end = Date.now() + 1600;
   const frame = () => {
     void confetti({

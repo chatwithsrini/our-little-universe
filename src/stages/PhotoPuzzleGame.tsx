@@ -32,13 +32,7 @@ export function PhotoPuzzleGame({ onComplete }: Props) {
   const [size, setSize] = useState<PuzzleSize>(puzzles.defaultSize);
   const [index, setIndex] = useState(0);
   const [ticketReady, setTicketReady] = useState(false);
-  const readyRef = useRef<HTMLDivElement>(null);
-  const { after } = useTimers();
   useSceneMusic('opening');
-
-  useEffect(() => {
-    if (ticketReady) after(900, () => readyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
-  }, [ticketReady, after]);
 
   const lastImage = items[items.length - 1];
 
@@ -46,7 +40,7 @@ export function PhotoPuzzleGame({ onComplete }: Props) {
     <div className="absolute inset-0">
       <AnimatePresence mode="wait">
         {phase === 'intro' && (
-          <motion.div key="intro" className="scene gap-6" exit={{ opacity: 0 }} transition={{ duration: 0.7 }}>
+          <motion.div key="intro" className="scene gap-6" exit={{ opacity: 0 }} transition={{ duration: .22 }}>
             <motion.h1
               className="text-gold-gradient font-display text-4xl font-bold tracking-wider sm:text-5xl"
               initial={{ opacity: 0, letterSpacing: '0.35em' }}
@@ -56,24 +50,23 @@ export function PhotoPuzzleGame({ onComplete }: Props) {
               {puzzles.title}
             </motion.h1>
             <SequencedText lines={puzzles.introLines} startDelay={900} interval={2000} lineClassName="font-serif text-xl italic text-ivory/85 sm:text-2xl max-w-md" />
-            <motion.div className="flex flex-col items-center gap-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 4 }}>
+            <motion.div className="flex flex-col items-center gap-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .25 }}>
               {puzzles.allowSizeChoice && (
-                <div className="glass flex rounded-full p-1" role="radiogroup" aria-label="Puzzle difficulty">
+                <div className="glass flex rounded-full p-1" role="group" aria-label="Puzzle difficulty">
                   {LEVELS.map((l) => (
                     <button
                       key={l.size}
                       type="button"
-                      role="radio"
-                      aria-checked={size === l.size}
+                      aria-pressed={size === l.size}
                       onClick={() => setSize(l.size)}
-                      className={`min-h-10 rounded-full px-4 text-sm transition ${size === l.size ? 'bg-love/80 text-ivory shadow-[0_0_14px_rgba(255,77,136,0.6)]' : 'text-ivory/70'}`}
+                      className={`min-h-11 rounded-full px-2 text-sm transition ${size === l.size ? 'bg-love/80 text-ivory shadow-[0_0_14px_rgba(255,77,136,0.6)]' : 'text-ivory/70'}`}
                     >
                       {l.label} <span className="text-xs opacity-70">{l.size}×{l.size}</span>
                     </button>
                   ))}
                 </div>
               )}
-              <GlowButton onClick={() => setPhase('puzzle')} delay={4.3}>
+              <GlowButton onClick={() => setPhase('puzzle')}>
                 Put our memories together
               </GlowButton>
             </motion.div>
@@ -100,6 +93,7 @@ export function PhotoPuzzleGame({ onComplete }: Props) {
                 interval={2300}
                 hold={400}
                 lineClassName="font-serif text-xl italic text-ivory/90 sm:text-2xl max-w-md"
+                continueLabel={phase === 'transform' ? 'Reveal ticket' : undefined}
                 onDone={() => setPhase('ticket')}
               />
               <div className="relative flex min-h-[260px] items-center justify-center" style={{ perspective: 1000 }}>
@@ -116,11 +110,11 @@ export function PhotoPuzzleGame({ onComplete }: Props) {
                 )}
               </div>
               {ticketReady && (
-                <div ref={readyRef} className="flex flex-col items-center gap-5 pb-12">
+                <div className="flex flex-col items-center gap-5">
                   <motion.p className="font-serif text-xl text-ivory/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     {ticket.readyLine}
                   </motion.p>
-                  <GlowButton onClick={onComplete} delay={0.8}>
+                  <GlowButton onClick={onComplete}>
                     🎬 {ticket.button}
                   </GlowButton>
                 </div>
@@ -150,7 +144,12 @@ function PhotoToTicket({ item }: { item: PuzzleItem }) {
 // ───────────────────────────── One puzzle round ─────────────────────────────
 
 function useBoardSize() {
-  const calc = () => Math.floor(Math.min(window.innerWidth * 0.88, window.innerHeight * 0.5, 460));
+  // Reserve space for the instructions and two rows of controls on short phones.
+  // At 188px even a 4×4 board still has 44px tiles.
+  const calc = () => {
+    const available = Math.min(window.innerHeight * 0.48, window.innerHeight - 345);
+    return Math.floor(Math.min(window.innerWidth * 0.88, Math.max(188, available), 460));
+  };
   const [px, setPx] = useState(calc);
   useEffect(() => {
     const onResize = () => setPx(calc());
@@ -180,6 +179,7 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
   const [glowing, setGlowing] = useState<Set<number>>(new Set());
   const [peek, setPeek] = useState(false);
   const [solved, setSolved] = useState(false);
+  const [skipped, setSkipped] = useState(false);
   const [captionShown, setCaptionShown] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const draggedRef = useRef(false);
@@ -221,7 +221,7 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
       sfx('puzzleComplete');
       heartConfetti({ y: 0.45, count: 80 });
     });
-    after(1500, () => setCaptionShown(true));
+    after(350, () => setCaptionShown(true));
   }, [order, solved, sfx, after]);
 
   const onTileActivate = (cell: number) => {
@@ -262,7 +262,7 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
 
   return (
     <motion.div
-      className="scene scene-scroll gap-4"
+      className="scene scene-scroll puzzle-round gap-4"
       initial={{ opacity: 0, x: 40 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -40 }}
@@ -279,7 +279,7 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
 
       {!solved && (
         <div className="flex w-full max-w-[460px] items-center gap-3 px-1 text-xs text-ivory/70">
-          <span className="tabular-nums">Moves: {moves}</span>
+          <span className="tabular-nums" role="status">Moves: {moves}</span>
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ivory/10" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Puzzle progress">
             <motion.div className="h-full rounded-full bg-gradient-to-r from-love to-gold" animate={{ width: `${progress}%` }} />
           </div>
@@ -287,6 +287,11 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
         </div>
       )}
 
+      {!solved && <p role="status" className="text-sm text-ivory/90">
+        {peek ? 'Hide the preview to move tiles.' : selected === null
+          ? 'Tap two tiles to swap them, or drag one onto another.'
+          : 'Choose another tile to swap, or tap again to cancel.'}
+      </p>}
       <motion.div
         className="relative"
         animate={solved ? { scale: [1, 1.06, 1.03] } : { scale: 1 }}
@@ -305,7 +310,7 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
               : '0 0 0 1px rgba(255,215,0,0.5), 0 0 24px rgba(255,215,0,0.2)',
             transition: 'box-shadow 1s ease, gap 0.6s ease',
           }}
-          role="grid"
+          role="group"
           aria-label={`${item.title} photo puzzle. Select two tiles to swap them.`}
         >
           {!src && <div className="col-span-full row-span-full animate-pulse rounded-xl bg-ivory/5" />}
@@ -319,7 +324,9 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
                   key={tileId}
                   type="button"
                   layout
-                  drag={!solved}
+                  disabled={solved || peek}
+                  aria-pressed={selected === cell}
+                  drag={!solved && !peek}
                   dragSnapToOrigin
                   dragMomentum={false}
                   dragElastic={0.9}
@@ -330,7 +337,7 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
                   onDragEnd={(_, info) => onDragEnd(cell, info)}
                   onClick={() => onTileActivate(cell)}
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="relative overflow-hidden rounded-[4px] outline-none"
+                  className="relative overflow-hidden rounded-[4px] focus-visible:z-30"
                   style={{
                     width: tilePx,
                     height: tilePx,
@@ -389,17 +396,18 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
       </motion.div>
 
       {!solved ? (
-        <div className="flex flex-wrap items-center justify-center gap-2 pb-16">
+        <div className="flex flex-wrap items-center justify-center gap-2 puzzle-actions">
           <button type="button" className="btn-ghost" onClick={() => setPeek((p) => !p)} aria-pressed={peek}>
             {peek ? <EyeOff size={15} /> : <Eye size={15} />} {peek ? 'Hide' : 'Peek'}
           </button>
-          <button type="button" className="btn-ghost" onClick={hint}>
+          <button type="button" className="btn-ghost" disabled={peek} onClick={hint}>
             <Lightbulb size={15} /> Hint
           </button>
           <button
             type="button"
             className="btn-ghost"
             onClick={() => {
+              setPeek(false);
               resetOrder(shuffledOrder(size));
               setMoves(0);
               setSelected(null);
@@ -408,12 +416,16 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
             <RotateCcw size={15} /> Restart
           </button>
           <SkipButton
-            onSkip={() => resetOrder(Array.from({ length: size * size }, (_, i) => i))}
-            delay={2}
+            label="Reveal photo"
+            onSkip={() => {
+              setSkipped(true);
+              setSelected(null);
+              resetOrder(Array.from({ length: size * size }, (_, i) => i));
+            }}
           />
         </div>
       ) : (
-        <div className="flex min-h-[9rem] flex-col items-center gap-5 pb-16">
+        <div className="flex min-h-[9rem] flex-col items-center gap-5">
           {captionShown && (
             <>
               <motion.p
@@ -424,8 +436,8 @@ function PuzzleRound({ item, size, number, total, onNext }: RoundProps) {
               >
                 “{item.caption}”
               </motion.p>
-              <p className="text-xs text-ivory/50">Solved in {moves} moves ✦</p>
-              <GlowButton onClick={onNext} delay={1.6}>
+              {!skipped && <p className="text-sm text-ivory/80">Solved in {moves} {moves === 1 ? 'move' : 'moves'} ✦</p>}
+              <GlowButton onClick={onNext}>
                 {number < total ? 'Next memory →' : 'Continue'}
               </GlowButton>
             </>

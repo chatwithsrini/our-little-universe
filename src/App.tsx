@@ -1,11 +1,16 @@
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-600-italic.css';
+import '@fontsource/great-vibes/latin-400.css';
+import '@fontsource/yeseva-one/latin-400.css';
+import './story.css';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { AudioManager, useAudio } from './audio/AudioManager';
 import { CinematicTransition, TransitionPhrase } from './components/common/CinematicTransition';
 import { LoadingScreen } from './components/common/LoadingScreen';
 import { MusicControl } from './components/common/MusicControl';
 import { ParticleBackground, type ParticleOptions } from './components/common/ParticleBackground';
-import { ProgressStars } from './components/common/ProgressStars';
+import { ProgressStars, chapterNames } from './components/common/ProgressStars';
 import { RestartButton } from './components/common/RestartButton';
 import { SceneErrorBoundary } from './components/common/SceneErrorBoundary';
 import { personalization } from './config/personalization';
@@ -60,29 +65,27 @@ function Stage({ id, onComplete }: { id: StageId; onComplete: () => void }) {
   if (id === 'cupid') return <CupidArcheryGame onComplete={onComplete} />;
   const Scene = LazyScenes[id];
   return (
-    <Suspense fallback={<div className="absolute inset-0" />}>
+    <Suspense fallback={<div className="scene" role="status">Opening {chapterNames[id]}…</div>}>
       <Scene onComplete={onComplete} />
     </Suspense>
   );
 }
 
 function Experience() {
-  const { stage, stageIndex, run, completeStage, transitionPhrase, hasProgress, beginJourney } = useStage();
+  const { stage, stageIndex, run, completeStage, transitionPhrase, beginJourney } = useStage();
   const { unlock } = useAudio();
   const [started, setStarted] = useState(false);
   const background = BACKGROUNDS[stage];
 
-  const preload = useCallback(async () => {
-    prefetchStage(STAGES[stageIndex]);
-    preloadImages(STAGE_ASSETS[STAGES[stageIndex]] ?? []);
-    await Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 3000))]);
-  }, [stageIndex]);
-
   useEffect(() => {
+    const current = STAGES[stageIndex];
+    prefetchStage(current);
+    preloadImages(STAGE_ASSETS[current] ?? []);
     const next = STAGES[stageIndex + 1];
+    if (!started || !next) return;
     prefetchStage(next);
-    if (next) preloadImages(STAGE_ASSETS[next] ?? []);
-  }, [stageIndex]);
+    preloadImages(STAGE_ASSETS[next] ?? []);
+  }, [stageIndex, started]);
 
   const begin = () => {
     unlock();
@@ -93,29 +96,31 @@ function Experience() {
   const showChrome = started && !transitionPhrase;
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-midnight">
+    <div className="story fixed inset-0 overflow-hidden bg-midnight">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div className="nebula" style={{ opacity: stage === 'letter' ? 0.45 : 1 }} />
       </div>
-      {started && background && <ParticleBackground key={stage} {...background} />}
+      {background && <ParticleBackground key={stage} {...background} />}
+      {showChrome && <header className="story-bar">
+        <RestartButton/>
+        {personalization.gameplay.showProgressStars ? <ProgressStars/> : <span/>}
+        <MusicControl/>
+      </header>}
 
-      <main className="absolute inset-0" aria-live="off">
+      <main className="chapter" aria-label={chapterNames[stage]}>
         {started && !transitionPhrase && (
           <CinematicTransition sceneKey={`${run}-${stage}`}>
-            <SceneErrorBoundary onSkip={() => completeStage(stage)}>
+            <SceneErrorBoundary onSkip={stage === 'finale' || !personalization.gameplay.allowSkip ? undefined : () => completeStage(stage)}>
               <Stage id={stage} onComplete={() => completeStage(stage)} />
             </SceneErrorBoundary>
           </CinematicTransition>
         )}
       </main>
 
-      {showChrome && personalization.gameplay.showProgressStars && stage !== 'cosmic' && <ProgressStars />}
-      {started && <MusicControl />}
-      {showChrome && <RestartButton />}
       <TransitionPhrase phrase={started ? transitionPhrase : null} />
 
       <AnimatePresence>
-        {!started && <LoadingScreen key="loading" resume={hasProgress} onBegin={begin} preload={preload} />}
+        {!started && <LoadingScreen key="loading" onBegin={begin} />}
       </AnimatePresence>
     </div>
   );

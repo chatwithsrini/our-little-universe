@@ -1,4 +1,22 @@
-# You & Me — Our Little Universe
+# Wishly birthday cards
+
+The home page and `/#happy-birthday` open the birthday card. The original nine-chapter experience is at `/#story`.
+
+### Make a card in your browser
+
+1. Choose **Personalize** (the pencil on smaller screens). Enter a name, choose **Replace all** to select up to eight photos, and edit the message revealed after the candles go out.
+2. Choose **Save changes** to preview your card. Your draft stays in this browser. **Reset card** restores the published greeting. Use **Undo** to reverse the last photo edit or to recover the saved draft within 10 seconds of a reset.
+3. Use the download arrow to save an interactive HTML file. Send the file and open it in a browser with JavaScript enabled. It includes the photos, greeting, surprise and available birthday music. It works offline and omits the editor, story and wish wall.
+
+### Change the card everyone sees
+
+Put your pictures in `public/images/birthday/`. Edit `name`, `photos` and optionally `message` in [src/config/birthday.ts](src/config/birthday.ts), then rebuild and redeploy. The first photo is the cover. In the browser editor you can tap a thumbnail to move it to the front. Each entry needs a `src` such as `'/images/birthday/portrait.jpg'`. The optional `focus` sets how the square crop is positioned. Tapping a photo opens the whole image.
+
+The wall loads when it comes into view. It refreshes every 30 seconds while visible on shared deployments. The published wish wall uses the recipient name to group messages in Vercel Blob. Reusing a name reuses its wall. See [shared birthday wishes](#shared-birthday-wishes-vercel) for setup. On static hosts, in Vite and for browser drafts, wishes stay in that browser.
+
+Sharing the site address always shares the published version. Review all content in `public/`, including story media, before hosting the site.
+
+## You & Me — Our Little Universe
 
 A cinematic, interactive birthday surprise that runs in any phone browser. It plays as nine chapters in a fixed order:
 
@@ -14,7 +32,7 @@ A cinematic, interactive birthday surprise that runs in any phone browser. It pl
 
 Built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, Canvas, canvas-confetti and Lucide icons. There is no database, no login, no paid API and no analytics. It is a static site that deploys to Vercel or Netlify for free.
 
-> **Everything personal lives in one file: `src/config/personalization.ts`.** Names, dates, the PIN, every message, the letter, photos, the movie, music and gameplay settings are all there. You never need to touch a component.
+> **The story settings live in `src/config/personalization.ts`.** Names, dates, the PIN, every story message, the letter, photos, the movie, music and gameplay settings are all there.
 
 ---
 
@@ -36,12 +54,12 @@ npm test             # run the logic tests (lifetime counter, YES-escape rules, 
 npm run check-assets # list which photos, videos and songs from the config are uploaded
 ```
 
-Progress is saved in the browser tab (`sessionStorage`), so a refresh resumes the current chapter. To start over, use the circular **restart** button in the bottom-left corner. You can also close the tab.
+The cover lets you choose sound and begin or resume the story. A refresh keeps the current chapter in this tab via `sessionStorage`. Use the circular **restart** button at the top left to start over. The chapter name and progress appear between restart and music settings.
 
-Tip for testing a single chapter: open the browser console and run the snippet below, then reload. Chapter numbers start at 0 (Cupid) and end at 9 (finale).
+Tip for testing a single chapter: open the browser console and run the snippet below, then reload. Chapter numbers start at 0 (Cupid) and end at 8 (finale).
 
 ```js
-sessionStorage.setItem('our-little-universe:progress:v1', JSON.stringify({ stageIndex: 4, furthest: 4, foreverAnswer: null, run: 0 }))
+sessionStorage.setItem('our-little-universe:progress:v2', JSON.stringify({ stageIndex: 4, furthest: 4, foreverAnswer: null, run: 0 }))
 ```
 
 ## 3. Change names and dates
@@ -158,7 +176,7 @@ Put MP3 files (M4A/AAC also work) in `public/audio/music/` with these names, or 
 | `finale` | `finale-lullaby.mp3` | Family finale (a soft lullaby works best) |
 
 How the audio behaves:
-- Nothing plays until her first tap, as browsers require. She can mute, change volume or turn music off with the floating 🎵 button.
+- Playback starts after the reader begins the story. The sound control at the top right adjusts music and movie playback.
 - Tracks crossfade between chapters.
 - **Missing files are fine.** Each mood then gets a gentle, built-in generated soundtrack; the finale uses a music-box "Twinkle Twinkle Little Star", which is public domain. Set `audio.generatedFallbackMusic: false` for silence instead.
 - Sound effects are synthesized in the browser. To use your own, add files to `public/audio/effects/` and map them in `audio.effects`, e.g. `heartbeat: '/audio/effects/heartbeat.mp3'`. Available names: `click`, `bowDraw`, `bowRelease`, `pop`, `fail`, `keypad`, `error`, `unlock`, `heartbeat`, `impact`, `whoosh`, `sparkle`, `celebrate`, `puzzlePlace`, `puzzleComplete`, `scratch`, `envelope`, `seal`, `recordScratch`, `boing`, `firework`.
@@ -201,7 +219,7 @@ finale: {
 }
 ```
 
-The finale lines (`thisYearLine`, `nextYearLine`, `line2026`, `line2027`, etc.) are all editable, and `durationSeconds` controls how long the reveal takes. The family secret is never shown before the last chapter, including in the movie, the progress stars and page titles.
+The finale lines (`thisYearLine`, `nextYearLine`, `line2026`, `line2027`, etc.) are all editable, and `durationSeconds` controls how long the reveal takes. The family secret is never shown before the last chapter, including in the movie, the chapter indicator and page titles.
 
 ## 14. Deploy to the cloud (Vercel or Netlify)
 
@@ -274,14 +292,16 @@ Extra common sense: use an unguessable project name (e.g. `ourlittleuniverse-7f3
 
 ```
 src/
-  config/personalization.ts   ← the only file you need to edit
+  config/birthday.ts          published birthday card name, message and photos
+  pages/birthday/             greeting, editor, download and wish wall
+  config/personalization.ts   story settings and media
   stages/                     the nine chapters (CupidArcheryGame, SecretPinScreen, CosmicDestinySequence, …)
   components/                 shared UI, characters, cake, ticket, movie player, particles, fireworks
   audio/                      autoplay-safe audio engine, crossfades, generated music and effects
   state/StageManager.tsx      chapter order, resume, restart, transitions
   lib/                        pure logic (time, puzzle, escape positions, heart geometry) + tests
 public/
-  images/puzzles/  images/family/  images/characters/
+  images/birthday/  images/puzzles/  images/family/  images/characters/
   videos/  audio/music/  audio/effects/  audio/voiceovers/
 middleware.ts                 optional Vercel password protection
 netlify/edge-functions/       optional Netlify password protection
@@ -289,24 +309,16 @@ netlify/edge-functions/       optional Netlify password protection
 
 ## Fonts
 
-Each text role has its own font. Until its file is added to `public/fonts/`, the bundled font in brackets is used instead:
-
-| Role | Font | File in `public/fonts/` |
-| --- | --- | --- |
-| Headings, titles, "ADMIT ONE" | Baligle (Cinzel Decorative) | `Baligle-Regular.otf` (included) |
-| Romantic script lines | Rosemary v1 (Great Vibes) | `Rosemary-Regular.ttf` |
-| Buttons, labels, body UI | Cavolini Bold (Poppins) | `Cavolini-Bold.ttf` |
-| Story text, the love letter | Fantastic Imagination (Cormorant Garamond) | `Fantastic-Imagination.ttf` |
-
-If a font is installed on the viewing device, it is used directly. Font file names and fallbacks are set in the `@font-face` blocks and `@theme` at the top of `src/index.css`.
-
-**Licences:** Baligle is free for personal use (see `public/fonts/Baligle-License.txt`). Cavolini is a Microsoft/Monotype font: copying it from Windows or Office onto a website isn't allowed, but a webfont licence can be bought on MyFonts. Rosemary v1 (YoonDesign/Samsung) is not licensed for redistribution. Only add font files you're allowed to publish; everything in `public/` can be downloaded by anyone with the link.
+The card bundles Fraunces, DM Sans, Caveat and Satisfy. The story also loads Cormorant Garamond, Great Vibes and Yeseva One. The Cupid artwork uses Baligle for its lettering. Review its personal-use licence in `public/fonts/Baligle-License.txt` before commercial use.
 
 ## Accessibility and comfort
 
-- Every chapter can be skipped (`gameplay.allowSkip`), and there are keyboard alternatives: Space or Enter for Cupid's magic aim, number keys for the PIN, and tap-to-swap for the puzzle.
+- With `gameplay.allowSkip` enabled, readers can skip games and use **Show all** or **Next line** during story reveals. Reduced motion shows grouped text together and waits at explicit continue prompts.
+- Use Space or Enter for Cupid’s magic aim, number keys for the PIN, and select two tiles to swap them in the puzzle. Escape closes dialogs.
 - The phone's **Reduce Motion** setting is respected: shorter, calmer animations, fewer particles and no flashes. You can force it with `gameplay.reducedMotion: 'always' | 'never'`. `gameplay.particleDensity` (`'auto'`, `'low'`, `'medium'` or `'high'`) and `gameplay.animationIntensity` (`'low'`, `'medium'` or `'high'`) reduce the particle effects on older phones.
-- The microphone is optional. "Blow the Candles" works with a tap.
+- The microphone is optional. **Blow out the candles** works with a tap.
+
+See [the UX review](UX-REVIEW.md) for the issues addressed and browser checks.
 
 ## Known limitations
 
